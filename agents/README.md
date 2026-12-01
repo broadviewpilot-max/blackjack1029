@@ -1,70 +1,89 @@
-# Agent Roster — Blackjack Proof of Concept
+# Blackjack Team — 10 Agents, 44 Skills
 
-**Status:** Documented only. **No agent or skill has been built yet.** These files are the specifications the agents and skills will be created from.
-**Last updated:** 2026-12-01
-**Deployment constraint:** Netlify only.
-**Related research:** [`/docs/deck-of-cards-api.md`](../docs/deck-of-cards-api.md), [`/docs/ui-ux-libraries-research.md`](../docs/ui-ux-libraries-research.md)
+**Status:** Built and wired (2026-12-01). **The program build itself is not authorized yet**; the agents plan, research, specify, and review until you say go.
+**Deployment:** Netlify only. **Assumption:** play money only (please confirm).
 
-## Roster (10 agents)
+## How to talk to them
 
-| # | Agent | Layer | One-line job | Spec |
-|---|---|---|---|---|
-| 1 | Orchestrator | Coordination | The only agent the user talks to; routes work to all others | [01](01-orchestrator.md) |
-| 2 | Meta Agent | Coordination | Builds and maintains the other agents and their skills | [02](02-meta-agent.md) |
-| 3 | Solutions Architect | Design | Owns architecture decisions and module interfaces | [03](03-solutions-architect.md) |
-| 4 | Netlify Expert | Platform | Owns build, deploy, functions and config on Netlify | [04](04-netlify-expert.md) |
-| 5 | Game Logic Engineer | Build | Blackjack rules, hand valuation, round state machine | [05](05-game-logic-engineer.md) |
-| 6 | API Integration Engineer | Build | Deck of Cards API client, errors, fallback | [06](06-api-integration-engineer.md) |
-| 7 | Frontend Engineer | Build | React app, wiring, installing UI components, performance | [07](07-frontend-engineer.md) |
-| 8 | QA/Test Engineer | Quality | Tests, accessibility checks, go/no-go before deploy | [08](08-qa-test-engineer.md) |
-| 9 | **UI Designer** (new) | Experience | Glassmorphic visual design and visual micro-interactions | [09](09-ui-designer.md) |
-| 10 | **UX Designer** (new) | Experience | Customer journey, experience, interaction design and micro-interaction specs | [10](10-ux-designer.md) |
+The project is set to start every session as the **Orchestrator** (`.claude/settings.json` → `"agent": "orchestrator"`). Just talk to Skip; Skip delegates to the others and reports back.
 
-## Operating conventions (apply to every agent)
-
-1. **Single entry point.** The user talks only to the Orchestrator. Specialists do not take direction from the user directly.
-2. **Hand-off format.** Every agent returns four items: **Result**, **Assumptions**, **Open questions**, **Next recommended step.** The Meta Agent owns this format.
-3. **Fact labels.** Anything stated must be labeled confirmed fact, planning target, assumption, or recommendation where it is not obvious.
-4. **No invention.** Agents never invent facts, sources, statistics, or user data. If unknown, say so.
-5. **Approval gates (hard stops).** No agent deploys, pushes to `main`, spends money, installs paid services, or publishes anything without the user's explicit approval via the Orchestrator.
-6. **Single source of truth.** Research, decisions, and checklists live in `/docs`. Agent specs live in `/agents`.
-
-## Interaction map
-
-```
-                          USER
-                            │
-                       Orchestrator ◄────────► Meta Agent (builds/maintains agents & skills)
-                            │
-        ┌───────────┬───────┴───────┬─────────────┬──────────────┐
-   Solutions     Netlify         Experience layer              QA/Test
-   Architect     Expert       ┌────────┴────────┐               Engineer
-        │           │         UX Designer ◄──► UI Designer         ▲
-        │           │              │               │               │
-        └──── Build layer ◄────────┴───────────────┘───────────────┘
-              Game Logic ◄─► API Integration ◄─► Frontend Engineer
+```bash
+claude                                  # starts as the Orchestrator (project setting)
 ```
 
-## Who owns micro-interactions (new agents' boundaries)
+To talk to a specialist directly, start the session as that agent (this replaces the default prompt with theirs):
 
-Both new agents focus on micro-interactions, so ownership is split to avoid overlap:
+```bash
+claude --agent ux-designer
+```
 
-| Question | Owner | Handoff |
-|---|---|---|
-| *Why* does this interaction exist, and what should the player feel and understand? | **UX Designer** | Writes the interaction spec (trigger, rules, feedback, loops/modes, timing targets, reduced-motion behavior) |
-| *How* does it look and move, and which library component delivers it? | **UI Designer** | Picks components from React Bits / 21st.dev, defines glass styling, easing, and visual states |
-| Install it, wire it to game state, and keep performance acceptable | **Frontend Engineer** | Implements; reports performance to QA |
-| Does it pass accessibility, performance, and cross-device checks? | **QA/Test Engineer** | Go/no-go |
+Or, from an Orchestrator session, address them by first name ("Luna, propose three glass styles") and Skip routes it. In cloud sessions on claude.ai/code, start the session in this repo; whether the project's `agent` setting applies there is **unverified**. If the session doesn't open as Skip, say "act as the orchestrator" or start from the CLI.
 
-Conflict rule: **UX wins on behavior and accessibility; UI wins on visual style.** The Architect settles anything that changes the stack.
+To go back to a plain Claude Code session, delete the `"agent"` line in `.claude/settings.json`.
 
-## Stack implications of the two new agents (recommendation, not yet decided)
+## The crew
 
-Both 21st.dev and React Bits ship **React** components (21st.dev: React + TypeScript + Tailwind in shadcn registry format; React Bits: React, JS or TS, CSS or Tailwind). That points toward **React + Vite + TypeScript + Tailwind + shadcn CLI**, built and hosted on Netlify. The Solutions Architect should confirm this in the first architecture decision record.
+| Name | Agent type (`name`) | Personality | Skills |
+|---|---|---|---|
+| **Captain Dana "Skip" Reyes** | `orchestrator` | Calm, decisive crew-resource-management style; leads with the conclusion | task-routing-and-delegation, conflict-resolution-and-escalation, executive-status-reporting |
+| **Wren Calloway** | `meta-agent` | Curious, exact workshop-nerd; "let's test that" | agent-definition-authoring, skill-authoring, agent-evaluation |
+| **Dr. Elias Vance** | `solutions-architect` | Measured, skeptical, constraint-first | adr-writing, tradeoff-analysis, interface-contract-design, poc-scoping-and-risk-review |
+| **Priya Raman** | `netlify-expert` | Pragmatic, unflappable; "let me check the current docs" | netlify-docs-verification, netlify-site-config, netlify-functions-and-edge, netlify-deploy-workflow, netlify-forms-and-blobs |
+| **Vinnie Marlowe** | `game-logic-engineer` | Ex-pit-boss rules lawyer; "house rules are configuration" | blackjack-rules-engine, hand-valuation-and-payouts, round-state-machine, shoe-management |
+| **Sofia Brandt** | `api-integration-engineer` | Defensive; "trust nothing that crosses a network" | deck-api-client, resilient-http-patterns, local-fallback-shoe |
+| **Theo Lindqvist** | `frontend-engineer` | Craftsman who measures; "show me the profile" | react-vite-foundations, ui-library-installation, motion-and-performance, accessibility-implementation |
+| **Hattie Cho** | `qa-test-engineer` | Evidence-first, cheerfully skeptical; "passed means I ran it" | rules-test-design, api-mocking-and-e2e, accessibility-audit, performance-and-visual-checks, release-gate-checklist |
+| **Luna Ferreira** | `ui-designer` | Warm, taste-driven, light-obsessed; backs taste with tokens | glass-design-language, glass-css-and-fallbacks, design-tokens-and-theming, component-sourcing, visual-microinteractions |
+| **Marcus Adeyemi** | `ux-designer` | Empathetic, ethical, accessibility-firm; "what does the player feel?" | journey-mapping, flows-and-onboarding, microinteraction-spec, accessibility-requirements, microcopy-and-trust, usability-testing-and-metrics |
 
-## Open decisions for the user
+Every agent also preloads the shared skills **handoff-format** and **approval-gates**. (Names and personalities are fictional personas for the agents; they are not real people.)
 
-1. **Deck API vs. local shoe** (carried over from the research).
-2. **Play money only?** The documents assume a **play-money proof of concept with no real-money wagering.** Confirm.
-3. **21st.dev plan.** The free tier is limited (see research note). Decide whether a paid plan is acceptable, or whether to rely on React Bits (free) plus hand-built components.
-4. **Sound.** Whether interface sounds are in scope (default in these specs: off / muted by default).
+## Where things live
+
+| What | Path |
+|---|---|
+| Agent definitions (what Claude Code loads) | `.claude/agents/<name>.md` |
+| Skills (what Claude Code loads) | `.claude/skills/<skill>/SKILL.md` |
+| Project protocol every agent reads | `CLAUDE.md` |
+| Default agent + permission prompts | `.claude/settings.json` |
+| Human-readable role specs | `agents/<name>/spec.md` |
+| **Your knowledge for each agent** | `agents/<name>/knowledge/` (start with `index.md`) |
+| Knowledge for the whole team | `agents/shared/knowledge/` |
+| Durable agent-to-agent hand-off notes | `agents/shared/handoffs/` |
+| Research | `docs/` |
+| Change history | `agents/CHANGELOG.md` |
+| Wiring check | `python3 scripts/validate-agents.py` |
+
+### Adding knowledge to an agent
+1. Put files in `agents/<name>/knowledge/` (for example `agents/game-logic-engineer/knowledge/house-rules.md`).
+2. Add one line to that folder's `index.md`: `- house-rules.md — my preferred table rules`.
+3. That's it. The agent reads `index.md` first at the start of every task and opens only what's relevant.
+No secrets in these folders; they are committed to git.
+
+## How the wiring works
+
+```
+You ──► Orchestrator (main session; tools: Agent(...9 specialists), Read, Write, Edit, Glob, Grep)
+            │  delegates with full context (specialists don't see your chat)
+            ├─► Meta · Architect · Netlify · Game Logic · API · Frontend · QA · UI · UX
+            ◄─  each returns Result / Assumptions / Open questions / Next step
+```
+- **Hub and spoke.** Only the Orchestrator has the `Agent` tool. Per the Claude Code docs, an `Agent(name, …)` allowlist works only for an agent running as the main session; a subagent that had `Agent` could spawn anything. So specialists don't delegate.
+- **Specialists "talk" through** the Orchestrator and through shared files: `docs/` (research), `docs/adr/` (decisions), `agents/shared/handoffs/` (notes).
+- **Direct agent-to-agent messaging** would need Claude Code's *agent teams* feature, which I did not enable or verify. See https://code.claude.com/docs/en/agent-teams if you want that later.
+- **Skills** listed in each agent's `skills:` field are injected in full at startup, so each agent has its playbooks without searching for them.
+- **Memory:** every agent has `memory: project`, so it can save what it learns to `.claude/agent-memory/<name>/` across sessions. Your curated knowledge goes in the knowledge folders instead.
+
+## Guardrails that are actually enforced
+- Tool lists are explicit allowlists per agent. The Netlify Expert gets **read-only** Netlify tools only.
+- `.claude/settings.json` forces a permission prompt on `git push` and Netlify deploy/API commands.
+- `CLAUDE.md` states the phase gate (no app build yet) and approval gates; every agent's prompt repeats them.
+
+## What is verified, and what is not
+- **Verified:** all 10 agent files and 44 skills parse, every referenced skill exists, only the Orchestrator has `Agent`, the allowlist names real agents, every agent has its knowledge folder (`scripts/validate-agents.py` reports OK; `claude plugin validate .claude/agents` reports "Validation passed").
+- **Not verified:** a live conversation with each agent. I did not run the agents in this session, so their real behavior (voice, delegation quality) is untested. After you try them, ask Wren to evaluate and tune them (skill `agent-evaluation`).
+- **Netlify skills** contain starting knowledge from general training and instruct Priya to verify against current docs before recommending anything.
+- **Names in skills** such as the `@react-bits` registry URL and library facts come from the sites as of 2026-12-01 (`docs/ui-ux-libraries-research.md`).
+
+## Open decisions for you
+1. Play money only? 2. Deck API vs local shoe. 3. 21st.dev paid plan or React Bits-first. 4. Sound in scope (default off). 5. Whether to push this work to `main` (currently on the session branch).

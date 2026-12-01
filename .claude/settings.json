@@ -1,0 +1,11 @@
+{
+  "agent": "orchestrator",
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(netlify deploy *)",
+      "Bash(npx netlify deploy *)",
+      "Bash(netlify api *)"
+    ]
+  }
+}
