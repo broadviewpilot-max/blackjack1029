@@ -146,6 +146,8 @@ Rough end-to-end: initial deal about 280 + 3x140 = 700 ms normal, 350 ms fast [p
 - **Loops and modes:** long-press on a chip does not repeat (avoids runaway bets). Fast x0.5.
 - **Reduced-motion variant:** chip stack changes instantly; total text updates instantly.
 - **Accessibility:** chip buttons named "Add 50 chips". Bet total in a text element near the chip tray (not only in a graphic). `SR-01` (add), `SR-02` (remove), `SR-03` (clear), debounced 400 ms so rapid taps announce only the final bet. Touch targets at least 48x48 px with at least 8 px spacing. No dragging required (WCAG 2.5.7); if UI adds drag, the tap path remains.
+- **Maximum bet (revised 2026-12-01, decision D2):** a chip is never disabled because of the maximum. If `bet + chip > maxBet` and the bankroll covers `maxBet`, the bet becomes `maxBet` (rounded down to the bet unit and the bankroll), the helper shows `BET-MAX-SET` and `SR-05` announces it. If the bet is already `maxBet`, the helper shows `BET-AT-MAX` and `SR-05b` announces it. The bet never exceeds what the player's tap asked for. A persistent plain line `BET-RANGE` ("Bets: 10 to 500 chips.") replaces the old "Bets are limited to 500 chips." line. Chips stay disabled only for insufficient funds (`DIS-CHIP-FUNDS`) or while dealing.
+- **Compact bet view in play (decision D1):** the chip tray is hidden during play and a compact "Total bet: N chips" (`BET-TOTAL`, sum of all hand bets) is shown. This deviates from S1b "disabled chips" and is accepted with conditions (see review.md D1).
 - **Edge cases:** bankroll 30 and bet 20: the 50 chip is disabled with the reason; bet must stay a multiple of 10 (guaranteed by chip values); Clear during betting only; chips ignored while dealing.
 - **Success criterion:** after any sequence of chip actions the displayed bet equals the sum of chips on the spot and is a multiple of 10; no chip makes the bet exceed the bankroll; one announcement per burst of taps.
 - **Handoffs:** UI: chip art with numerals (not color alone). Frontend: debounce announce. QA: boundary tests at bankroll 10, 30, 1000.
@@ -179,7 +181,7 @@ Common rules: a result is a text tag per hand plus (for one hand) a banner line.
 |---|---|---|---|---|
 | MI-08 | Win | Tag with check icon; chips slide from the dealer side to the bet spot, then both to the bankroll | RES-WIN, RES-WIN-DBUST | result-in 200 ms; payout-slide 400 ms |
 | MI-09 | Lose | Tag with cross icon; bet chips fade away | RES-LOSE | result-in 200 ms; chips fade 250 ms |
-| MI-10 | Push | Tag with equals icon; bet returns to the bankroll | RES-PUSH | result-in 200 ms; payout-slide 300 ms |
+| MI-10 | Push | Tag with equals icon; bet returns to the bankroll; header delta chip reads `RES-DELTA-EVEN` ("No change", equals icon, neutral) for the same duration as other deltas (decision D3) | RES-PUSH | result-in 200 ms; payout-slide 300 ms |
 | MI-11 | Bust | Hand dims to 70% contrast-safe opacity (text stays at 4.5:1); tag "Bust {total}" with a stop icon appears on the hand immediately when the bust occurs (before the dealer sequence) | RES-BUST | tag-in 150 ms; no shake |
 | MI-12 | Blackjack | Tag "Blackjack" with a star icon; a single soft highlight sweep or outline once; 3:2 payout | RES-BJ | blackjack-highlight 600 ms, once |
 

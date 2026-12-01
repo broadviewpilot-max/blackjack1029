@@ -141,7 +141,7 @@ Every cell is **[assumption]**. Owner = who acts on the opportunity.
 | E6 | No near-miss teasing | Never animate a "almost won" moment. |
 | E7 | Easy exit | No exit prompts; no guilt copy; bankroll saved automatically. |
 | E8 | Reset is free | Reset bankroll is always available in Settings and offered at 0 chips; no penalty copy. |
-| E9 | Privacy | Only bankroll, settings, onboarding-seen flag, and deck id are stored, in this browser. Stated in Settings. No analytics without approval. |
+| E9 | Privacy | Bankroll, bet, settings, onboarding-seen flag, round in progress, and shoe/deck id are stored on this device only. Card requests go to deckofcardsapi.com and carry nothing about the player's bankroll or settings (the service can still see the device's network address, as any website can). Stated truthfully in Settings via `SET-STORAGE`, `SET-STORAGE-2`, `SET-STORAGE-3`; the earlier claim "Nothing is sent anywhere" was inaccurate and is withdrawn (2026-12-01). No analytics without approval. |
 | E10 | Sound | Off in the first draft; none to disclose. |
 
 ## 5. Research plan (to run after the first draft ships; none done yet)

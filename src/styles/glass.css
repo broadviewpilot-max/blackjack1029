@@ -183,6 +183,11 @@
   cursor: pointer;
   transition: background-color var(--dur-base) var(--ease-standard);
 }
+.glass-switch::before {                   /* invisible hit area: 56x44 around the 52x32 visual (>= 44 px target) */
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+}
 .glass-switch::after {                    /* knob */
   content: "";
   position: absolute;
@@ -193,8 +198,10 @@
   box-shadow: var(--shadow-1);
   transition: transform var(--dur-base) var(--ease-spring);
 }
-.glass-switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
-.glass-switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--text-on-accent); }
+.glass-switch[aria-checked="true"],
+[aria-checked="true"] > .glass-switch { background: var(--accent); border-color: var(--accent); }   /* also when a parent row carries the state */
+.glass-switch[aria-checked="true"]::after,
+[aria-checked="true"] > .glass-switch::after { transform: translateX(20px); background: var(--text-on-accent); }
 .glass-switch:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
 /* The on/off state is ALSO shown as text beside the switch ("On"/"Off"). */
 
@@ -297,8 +304,11 @@
 .badge--bust      { background: var(--loss); }
 /* Icons are inline-SVG masks (no emoji-font risk), painted with currentColor.
    UX spec icons: win=check, lose=cross, push=equals, bust=stop, blackjack=star. */
-.badge::before {
+.badge::before { content: none; }       /* no --icon (plain .badge) = no pseudo box, so no black square */
+.badge--win::before, .badge--lose::before, .badge--push::before,
+.badge--bust::before, .badge--blackjack::before {
   content: "";
+  flex: none;
   width: 14px; height: 14px;
   background: currentColor;
   -webkit-mask: var(--icon) center / contain no-repeat;
@@ -331,7 +341,7 @@
    Uses glass-strong surface (counts as one blur layer). */
 .banner {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   color: var(--text);
@@ -373,7 +383,9 @@
    legible over anything). The target control gets a STATIC accent outline.
    Never covers its anchor; at 320px dock above the action bar. */
 .coach {
-  position: absolute;
+  position: fixed;                         /* JS sets top/left in viewport px; scroll must not move it */
+  top: 0;
+  left: 0;
   max-width: 320px;
   padding: var(--space-4);
   color: var(--text);

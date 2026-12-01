@@ -1,6 +1,6 @@
 # Architecture — Blackjack first draft
 
-Owner: Dr. Elias Vance. Decisions: `docs/adr/0001` (stack), `0002` (shoe), `0003` (cards). Contract version: **v1**. A change to anything in section 2 goes back through the Architect.
+Owner: Dr. Elias Vance. Decisions: `docs/adr/0001` (stack), `0002` (shoe), `0003` (cards), `0004` (war room, Proposed). Contract version: **v1.1** (2026-12-01 review: `PersistedV1` extended, see section 8). A change to anything in section 2 goes back through the Architect.
 
 ## 1. Boxes and arrows
 
@@ -176,15 +176,21 @@ export interface ShoeProvider {
   snapshot(): ShoeSnapshot;
 }
 
-// ---------- Persistence (localStorage key "blackjack1029:v1"; hook-owned) ----------
+// ---------- Persistence (localStorage key "blackjack1029:v1"; store-owned) ----------
+// v1.1: additive. Every added field is optional ON READ (a v1.0 blob without them loads with defaults),
+// so the key stays "blackjack1029:v1" and `version` stays 1.
 export interface PersistedV1 {
   version: 1;
   cfg: RuleConfig;
-  bankroll: number;          // unwagered chips; equals round.bankroll when a round is saved
+  bankroll: number;          // unwagered chips; equals round.bankroll when a round is saved. May be a multiple of 5 (3:2 on a 10 bet pays 25).
   lastBet: number;
   round: RoundState | null;  // saved after every state change so a reload resumes the round
   shoe: ShoeSnapshot | null;
-  settings: { reducedMotion: 'system' | 'on' | 'off'; sound: boolean };
+  settings: { reducedMotion: 'system' | 'on' | 'off'; sound: boolean; fast: boolean; shortcuts: boolean };
+  /** v1.1. Bankroll plus every chip wagered in `round` at deal time: the exact refund if the round cannot be resumed. null when no live round. */
+  preRoundBankroll: number | null;
+  /** v1.1. First-run and coaching flags. */
+  ui: { welcomeSeen: boolean; tourSeen: boolean; tipDouble: boolean; tipSplit: boolean };
 }
 ```
 
@@ -216,7 +222,8 @@ export const DEFAULT_RULES: RuleConfig = {
 Items I set that the brief did not state, flagged [assumption]: `dealerPeeks: true`, `resplitAces: false`, `splitRule: 'same-value'`, `maxBet: 500`, a 21 after a split pays 1:1 (not 3:2; `HandValue.blackjack` is false for split hands), and that a persisted mid-round state resumes on reload. User or Orchestrator may overrule.
 
 ### Engine rules the contract implies (for Vinnie's tests)
-- Payout: win returns `2 x bet`; blackjack returns `bet + bet * num / den` (10 gives 25 returned, net 15); push returns `bet`; lose and bust return 0. Integers are guaranteed because bets are multiples of 10 and 3:2.
+- Payout: win returns `2 x bet`; blackjack returns `bet + floor(bet * num / den)` (10 gives 25 returned, net 15); push returns `bet`; lose and bust return 0. Returned chips are integers for any bet that is a multiple of 10 at 3:2. Bets stay multiples of 10 but **the bankroll may end on a multiple of 5** (v1.1 note; accepted, see section 8).
+- Auto-stand on 21 (v1.1, accepted): a hand that reaches 21 by hit, or by either card of a split deal, gets status `stood` with no further actions. A dealt natural is handled by the peek/blackjack rules above.
 - Double: legal on the first two cards of a hand if `bankroll >= hand.bet`; bet doubles, one card, status `doubled`, hand ends. Not legal on split aces.
 - Split: legal if two cards matching `splitRule`, `hands.length < maxHands`, `bankroll >= hand.bet`, and (for aces) `resplitAces`. Each new hand gets one card (`pending = 2`). Split aces receive exactly one card each and end. Doubling after split follows `doubleAfterSplit`.
 - Dealer peek: with A or 10-value up, a dealer blackjack ends the round at once (player blackjack pushes, all else loses). A player blackjack versus no dealer blackjack settles at once.
@@ -238,7 +245,7 @@ Items I set that the brief did not state, flagged [assumption]: `dealerPeeks: tr
 | `src/types.ts` | **Theo writes at scaffold, copied verbatim from section 2** | Everyone else read-only. Changes go through the Architect, who re-issues this doc. |
 | `src/config/rules.ts` | Theo (verbatim from section 2) | |
 | `src/engine/**` (`index.ts`, `hand.ts`, `reshuffle.ts`, `testing/`, `*.test.ts`) | Vinnie (game-logic-engineer) | Pure. May import `src/types.ts` and `src/config/rules.ts` (tests only). |
-| `src/shoe/**` (`index.ts` exports `createShoe`, `apiShoe.ts`, `localShoe.ts`, `fallbackShoe.ts`, `mapCard.ts`, `fixtures/`, `testing/`, `*.test.ts`) | Sofia (api-integration-engineer) | `createShoe(opts, snapshot?): Promise<ShoeProvider>`; `opts` includes `fetch?`, `rng?`, `baseUrl?`, `batchSize?`, `timeoutMs?`. |
+| `src/shoe/**` (`index.ts` exports `createShoe`, `apiShoe.ts`, `localShoe.ts`, `fallbackShoe.ts`, `mapCard.ts`, `fixtures/`, `testing/`, `*.test.ts`) | Sofia (api-integration-engineer) | `createShoe(opts, snapshot?): Promise<FallbackShoe>` (v1.1; `FallbackShoe` implements `ShoeProvider` and adds `notice()`, `lastFailure()`, `abortInFlight()`; consumers must depend only on `ShoeProvider` plus those optional extras); `opts` includes `fetch?`, `rng?`, `baseUrl?`, `batchSize?`, `timeoutMs?`, `mode?`. |
 | `src/styles/**` (`index.css`, `glass.css`, `motion.css`, `cards.css`) | Luna (ui-designer) | Tailwind `@import` and `@theme` tokens live in `index.css`. |
 | `src/assets/suits.tsx` | Luna | Suit SVG paths. |
 | `src/components/**` (incl. `PlayingCard.tsx`, `ui/` for adopted registry code) | Theo (frontend-engineer) | Use Luna's classes and tokens; ask Luna for new ones. Log adopted components in `docs/component-ledger.md`. |
@@ -265,3 +272,23 @@ Independence check: Vinnie tests with `cards()`; Sofia tests with injected `fetc
 ## 7. Open design notes
 - `Engine` deviates from the skill's illustrative `apply(state, action, drawn?)` on purpose: dealer play needs an unknown number of cards, so the engine exposes `pending` and `supply` instead of guessing.
 - Hole-card privacy is UI-only (play money, client-held state); the shoe snapshot in localStorage is inspectable. Acceptable for play money; not for any future stakes.
+
+## 8. As-built deviations (2026-12-01)
+
+Method: I compared sections 2, 5 and 6 against `src/types.ts`, `src/config/rules.ts`, `src/engine/index.ts`, `src/shoe/index.ts`, `src/shoe/fallbackShoe.ts`, `src/shoe/errors.ts`, `src/state/persistence.ts`, `src/state/gameStore.ts`, and the notes in `docs/engine-rules.md` and `docs/shoe-notes.md`. Read only; I did not run the app or the tests [not run]. `src/types.ts` and `src/config/rules.ts` match section 2 for every type except `PersistedV1` (see a).
+
+| # | Deviation | Decision | Contract bump | Who changes what |
+|---|---|---|---|---|
+| a | Theo extended the persisted blob (key unchanged, `blackjack1029:v1`): `settings.fast`, `settings.shortcuts`, `preRoundBankroll`, `ui{...}`. Implemented as `Persisted extends Omit<PersistedV1,'settings'>` in `src/state/persistence.ts`. | **Accept.** The extras are needed: `preRoundBankroll` is the only exact refund amount for an unresumable round (the contract had no way to return a wager). Every extra is optional on read and `loadStored` falls back to defaults, so a v1.0 blob still loads and the key and `version: 1` stay. | **Yes, v1.1** (additive; no key change, no migration). | Architect: section 2 `PersistedV1` text updated (done). Theo: replace `PersistedV1` in `src/types.ts` with the section 2 text verbatim, then make `Persisted` an alias of it (drop the `extends Omit`). Cosmetic and non-blocking; do it with the next types touch. |
+| b | `createShoe` returns `Promise<FallbackShoe>`, not `Promise<ShoeProvider>`. Adds `notice()`, `lastFailure()`, `abortInFlight()`. | **Accept.** It is a strict superset of `ShoeProvider`, and `GameStore` already types it as `ShoeProvider & { notice?; abortInFlight? }` (`ShoeLike`), so nothing depends on the concrete class. The extras exist for ADR 0002 (indicator) and unmount cancellation. Do not add them to `ShoeProvider` or `ShoeStatus` (rejects Sofia's request 2). | Yes, v1.1 (section 5 row reworded; no `types.ts` change because `FallbackShoe` lives in `src/shoe`). | Architect: section 5 updated (done). Sofia: none. Theo: keep consuming via `ShoeLike`; do not import `FallbackShoe` outside `useGame.ts`. |
+| c | `ShoeError` has no `http` or `aborted`; Sofia folded them into `network`/`bad-response` and kept `ShoeFailure.detail` (`src/shoe/errors.ts`). | **Accept as built; reject adding members.** `ShoeError` crosses the shoe/hook boundary and the hook only maps to coarse UI states. `detail` is private to `src/shoe` and its tests; `aborted` mapped to `network` never triggers fallback (verified in code: `FallbackShoe.aborted()`). Adding union members would force exhaustive-switch changes in every consumer for no user-visible gain. | No. | Sofia: keep `ShoeFailure` out of `src/types.ts`; `src/shoe/index.ts` may keep exporting its type. |
+| d | `FallbackShoe` gives the UI no expired-deck signal. | **Acceptable for the first draft.** `expired-deck` is recovered inside the shoe (ADR 0002 rule 3: new API shoe and one retry of the draw; otherwise local). The UI only needs "API or local", which `notice()` and `status().degraded` provide. Known cost, accepted: after a mid-round recovery the cards already in play came from the old deck, so a duplicate card is possible for the rest of that round (same trade-off as ADR 0002 rule 4); no notice is shown. Revisit only if the live check (AC-23) shows decks expire within a normal session. | No. | None. QA: add one test for "expired deck mid-round keeps dealing" if not covered (Sofia's suite reports it covered with mocked fetch). |
+| e | Engine auto-stands on 21 (hit or split deal). Bankroll can be a multiple of 5 after a 3:2 payout; bets are still validated against `betUnit` 10. | **Accept both.** Auto-stand is conventional, removes a dead choice, and is documented in `docs/engine-rules.md` and tested. Multiple-of-5 bankroll: my earlier sentence "integers guaranteed" was true but implied tens; corrected. Consequence: a bankroll of 5 cannot bet. `isEmpty` uses `bankroll < minBet`, so the reset option appears at 5 as well as 0. | Yes, v1.1 (text only: the auto-stand bullet and the payout bullet in section 2). | Architect: done. QA: AC-17 reads "bankroll below the minimum bet (0 to 9)". Luna/Theo: confirm the UI copy never promises "multiples of 10" for the bankroll. |
+| f1 | Store and hook live in `src/state/` (`gameStore.ts`, `useGame.ts`, `persistence.ts`, plus `copy.ts`, `narration.ts`, `announcer.ts`, `timing.ts`), not `src/hooks/useGame.ts` and `src/persistence/`. | **Accept.** The framework-free `GameStore` class is a better test seam than a hook. The rule that matters still holds: engine and shoe import only `types.ts` (grep of non-test `src/` shows engine/shoe imported only from `src/state/*` and the two components in f2). Section 5 ownership map: read `src/state/**` as Theo's, replacing `src/persistence/**` and `useGame.ts`/`useShoe.ts` in `src/hooks/`. | No. | Theo: none. Architect: ownership note here (done). |
+| f2 | Components `ActionBar`, `DealerArea` import `legalActions`/`handValue` from `src/engine` directly. | **Accept.** Both are pure read helpers named in the contract for UI use (`handValue` "for UI and tests"). Components still never call `newRound`, `supply`, `apply` or touch the shoe. | No. | Theo: keep it to pure selectors. |
+| f3 | `GameStore` may reshuffle at the start of `dealAsync` (after the bet is deducted and persisted, before any card is drawn) as well as after settle. The contract said "between rounds only". | **Accept.** No cards are in play at that point, so fairness is unaffected; it covers a restored snapshot already under the cut. | No. | None. |
+| f4 | `parseSettings` never reads a stored `sound` value (always the default `false`). `sound` stays in the type. | **Accept for the draft** (no sound UI). Becomes a bug the day a toggle exists. | No. | Theo: read `sound` in `parseSettings` when a sound toggle is added. |
+| f5 | `sameConfig` in `loadStored`: a saved round is discarded (and its wager refunded) if any `RuleConfig` field differs from the running config. | **Accept; this is the right behavior** for rule changes between deploys. Note for the war room: any agent change to `DEFAULT_RULES` invalidates in-progress rounds once. | No. | None. |
+| f6 | `settle` is idempotent on a settled state; the contract said "precondition: dealer play complete". | **Accept** (superset). | No. | None. |
+
+Summary: contract is now **v1.1**, all additive and backward compatible. Only Theo has a follow-up edit (`PersistedV1` in `src/types.ts`), and it is non-blocking.

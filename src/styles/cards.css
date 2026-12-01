@@ -227,7 +227,7 @@
 .hand__cards > .card + .card { margin-inline-start: calc(var(--card-w) * var(--card-overlap)); }
 .hand[data-dense="true"] { --card-overlap: -0.72; }   /* 5-6 cards */
 .hand[data-dense="max"]  { --card-overlap: -0.82; }   /* 7+ cards: fits 320px; corners partly covered, total + SR list carry it */
-.hand__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
+.hand__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); min-height: 36px; }   /* = .total height: no jump when meta fills in */
 .hand__bet {
   display: inline-flex;
   align-items: center;
@@ -247,7 +247,7 @@
 .hand[data-active="true"]::before {
   content: "";
   position: absolute;
-  top: -9px; left: 50%;
+  top: -15px; left: 50%;                 /* fully above the label (was -9px and collided with it) */
   width: 14px; height: 14px;
   background: var(--accent);
   transform: translateX(-50%) rotate(45deg);

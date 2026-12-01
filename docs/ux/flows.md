@@ -26,9 +26,9 @@ Regions, in DOM and focus order: header (badge, bankroll, Help, Settings), statu
 
 | Sub-state | ID | What shows | Actions enabled |
 |---|---|---|---|
-| Betting (idle) | S1a | Bet spot with current bet (default 10, then carried over), chips 10/50/100/500, Clear, Deal | Chips (if affordable), Remove last chip, Clear, Deal (if bet >= 10 and <= bankroll) |
+| Betting (idle) | S1a | Bet spot with current bet (default 10, then carried over), chips 10/50/100/500 (never disabled for the maximum: a tap that would pass it sets the bet to the maximum, decision D2), Clear, plain line "Bets: 10 to 500 chips.", Deal | Chips (if affordable), Remove last chip, Clear, Deal (if bet >= 10 and <= bankroll) |
 | Dealing | S1b | Cards flying in; "Dealing..." status if slow | None (all action buttons aria-disabled, reason "Dealing...") |
-| Player turn | S1c | Active hand outlined and labeled ("Hand 2 of 3" when split); totals; action bar | Hit, Stand, Double, Split subject to legality (section 3.3) |
+| Player turn | S1c | Active hand outlined and labeled ("Hand 2 of 3" when split); totals; action bar; compact "Total bet: N chips" instead of the chip tray (decision D1: N = sum of all hand bets) | Hit, Stand, Double, Split subject to legality (section 3.3) |
 | Dealer turn | S1d | Hole card flips; dealer draws; dealer total updates | None (reason "Dealer is playing.") |
 | Result | S1e | Per-hand result tags; result banner; bankroll count-up; Deal button reads "Deal again" | Deal again, Change bet (chips), Clear |
 | Shuffling | S1f | "Shuffling a new shoe." status; Deal shows "Shuffling..." | Chips allowed; Deal aria-disabled until ready |
@@ -46,7 +46,7 @@ Three steps, non-modal popovers anchored to real controls; table remains visible
 |---|---|---|---|
 | 1 Bet | chip tray + Deal | COACH-01 | Next button (not forced to bet) |
 | 2 Actions | action bar (shown with disabled-state preview) | COACH-02 | Next button |
-| 3 Totals | player hand total + dealer upcard | COACH-03 | Done button |
+| 3 Totals | player area (empty before the first deal) | COACH-03 (revised: "Once cards are dealt, your total shows under them. ...") | Done button |
 
 Rules: never auto-advances (no time limits); never repeats after Done or Skip; replay from Rules overlay ("Replay tour") and Settings.
 
@@ -56,7 +56,7 @@ During coach steps no round is in progress (betting state), so the table is stab
 Modal dialog. Sections as headings: Goal, Card values, Your options (Hit, Stand, Double, Split), Dealer, Payouts, Bets and chips, Shoe, Keyboard shortcuts, Play money. Buttons: "Replay tour", "Close". Opens from header "?" and key `?`. Available in all table states, including mid-hand (the round pauses nothing because nothing is timed).
 
 ### S5 Settings overlay
-Modal dialog. Controls: Reduce effects, Fast mode, Show strategy hints, Keyboard shortcuts (switches); Reset bankroll (button, confirm); Replay tour (button); storage note (text). Changes apply immediately; there is no Save button.
+Modal dialog. Controls: Reduce effects, Fast mode, Show strategy hints, Keyboard shortcuts (switches); Reset bankroll (button, confirm); Replay tour (button); privacy note (three short paragraphs, `SET-STORAGE`, `SET-STORAGE-2`, `SET-STORAGE-3`: what stays on the device, what the card service receives, what happens on a local deck). Changes apply immediately; there is no Save button.
 
 ### S6 Empty bankroll panel
 Shown when bankroll is 0 after settling (or on load with saved 0). Replaces the chip tray. Text `EMPTY-01`, button "Reset bankroll" (`EMPTY-02`). Reset sets bankroll to 1000, bet to 10, and returns to S1a with focus on Deal. No confirm (nothing to lose).
@@ -74,7 +74,7 @@ Inline, dismissible with a button, never auto-dismissed (no time limit), at most
 | Disabled action with reason | S1 | Text reason adjacent to the action bar (section 3.3) |
 | Result: win, lose, push, bust, blackjack | S1e | MI-08 to MI-12 |
 | Error: API draw failure | S7 | Silent retry then fallback (flow F4) |
-| Error: expired or invalid deck id | S7 | New shoe, `ERR-03` |
+| Error: expired or invalid deck id | none | Handled silently by the shoe (one new service shoe, one retry); no UI signal; `ERR-03` retired (decision D4, 2026-12-01). If that fails too, the normal fallback notice `ERR-01` applies. |
 | Error: storage unavailable (private mode) | S7 | Game works; notice `ERR-05` once per session |
 | Fallback (local deck) | S1 + S7 | Chip "Local deck" plus notice |
 | Offline | S7 | `ERR-04`; plays on local deck |
@@ -183,7 +183,7 @@ Any draw request (new shoe, deal, hit, double, split, dealer draw)
          ? failure -> switch this session to the local 6-deck shoe
              -> mid-round: cards already in play stay; the local shoe excludes the cards in play
              -> notice ERR-01 (once), chip "Local deck" shown, round continues, bet intact
- -> invalid/expired deck id on return: new shoe from the service; notice ERR-03 (once)
+ -> invalid/expired deck id (on return or mid-session): new shoe from the service, silently; no notice (ERR-03 retired, decision D4)
  -> offline (navigator offline or fetch failure with offline flag): same as fallback with ERR-04
  -> at each new shoe: try the service once, quietly. If it works, switch back; replace the chip and show ERR-06 once.
  -> no player action is required at any point.
@@ -201,7 +201,7 @@ Load
      ? an interrupted round existed (page closed mid-round) [recommendation]
          -> the round's bets are returned to the bankroll; notice NOTICE-02
      ? bankroll = 0 -> S6
-     ? saved deckId rejected by the API -> new shoe, ERR-03
+     ? saved deckId rejected by the API -> new shoe, silently (no notice)
      ? storage unavailable -> start fresh, ERR-05
  -> [S1a], focus on Deal
 ```
@@ -227,7 +227,7 @@ Settings persist. Reduce effects defaults to ON if the OS reports `prefers-reduc
 | Welcome | WEL-01 to WEL-05 | First visit only; two buttons; Esc closes |
 | Coach 1 Bet | COACH-01 | "Pick chips to set your bet, then press Deal." |
 | Coach 2 Actions | COACH-02 | "On your turn you can Hit, Stand, Double, or Split. Options you can't use say why." |
-| Coach 3 Totals | COACH-03 | "Your total shows under your cards. Closest to 21 without going over wins." |
+| Coach 3 Totals | COACH-03 | "Once cards are dealt, your total shows under them. Closest to 21 without going over wins." |
 | First Double offer | HELP-TIP-DOUBLE | Progressive disclosure: small inline "What's this?" text under the Double button the first time it is enabled; shown once, dismissible |
 | First Split offer | HELP-TIP-SPLIT | Same pattern |
 | Rules overlay | S4 | Always available |

@@ -25,7 +25,7 @@
 
   /* ---- Glass ------------------------------------------------------ */
   --glass-tint-rgb: 10 24 28;          /* space separated for rgb(... / a) */
-  --glass-alpha: 0.58;                 /* .glass: never over cards */
+  --glass-alpha: 0.72;                 /* .glass: header/status; 0.58 let blurred cards ghost through the sticky header */
   --glass-alpha-strong: 0.8;           /* .glass-strong: safe over white */
   --glass-blur-sm: 10px;
   --glass-blur-md: 16px;
@@ -162,7 +162,7 @@
   /* ---- Card sizing (mobile first; width drives everything) --------- */
   --card-w: 56px;
   --card-ratio: 5 / 7;
-  --card-overlap: -0.56;             /* x card width, applied to 2nd+ card */
+  --card-overlap: -0.5;              /* x card width, 2nd+ card; -0.56 hid the up-card's center */
   --shoe-dx: 120px;                  /* deal origin offset (from seat) */
   --shoe-dy: -180px;
 }

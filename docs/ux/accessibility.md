@@ -142,6 +142,8 @@ Focus rules:
 | SR-02 | Chip removed (debounced) | "Chip removed. Bet {bet} chips." |
 | SR-03 | Bet cleared | "Bet cleared." |
 | SR-04 | Rebet (R key) | "Bet set to {bet} chips." |
+| SR-05 | Chip tap raised the bet to the maximum (added 2026-12-01) | "Bet set to the maximum of {max} chips." |
+| SR-05b | Chip tap while the bet is already at the maximum (added 2026-12-01) | "Your bet is already at the maximum of {max} chips." |
 | SR-10 | After the initial deal, once all cards are committed | "Dealt. You have {card1} and {card2}, {total}. Dealer shows {upcard}." |
 | SR-10b | Initial deal when the player has blackjack | "Dealt. You have {card1} and {card2}: blackjack. Dealer shows {upcard}." |
 | SR-11 | Player Hit | "You drew {card}. {handLabel}Total {total}." (handLabel is "Hand 2. " only when split) |
@@ -153,7 +155,7 @@ Focus rules:
 | SR-15 | Each dealer draw | "Dealer draws {card}. Dealer has {total}." |
 | SR-16 | Dealer finishes | "Dealer stands on {total}." or "Dealer busts at {total}." |
 | SR-16b | Dealer blackjack on reveal | "Dealer reveals {card}. Dealer has blackjack." |
-| SR-17 | Round result, single hand (one combined message) | win: "You win {amount}. Bankroll {bankroll} chips." / lose: "Dealer has {dealerTotal}. You lose {amount}. Bankroll {bankroll} chips." / push: "Push. Your bet is returned. Bankroll {bankroll} chips." |
+| SR-17 | Round result, single hand (one combined message) | win: "You win {amount}. Bankroll {bankroll} chips." / lose: "Dealer has {dealerTotal}. You lose {amount}. Bankroll {bankroll} chips." / push: "Push. Your bet of {amount} chips is returned. Bankroll {bankroll} chips." (both blackjack: SR-17e, "Both have blackjack. Push. Your bet of {amount} chips is returned. Bankroll {bankroll} chips.") |
 | SR-17b | Player blackjack result | "Blackjack. Pays 3 to 2. You win {amount}. Bankroll {bankroll} chips." |
 | SR-17c | Player bust (at the moment of bust) | "Bust at {total}." (the final result message later states the loss) |
 | SR-17d | Dealer busts, player wins | "Dealer busts at {total}. You win {amount}. Bankroll {bankroll} chips." |
@@ -212,3 +214,4 @@ A screen-reader user in browse mode reads: header (Play money only; Bankroll), s
 - `prefers-reduced-transparency` support in target browsers: **[verify]**.
 - Glass contrast depends on UI's final palette; unverified.
 - Local-storage use means no cookies; if analytics or a feedback form are added, a privacy statement update is required.
+- Privacy wording (2026-12-01): the Settings note must not say "Nothing is sent anywhere". Card requests go to deckofcardsapi.com. Use `SET-STORAGE`, `SET-STORAGE-2`, `SET-STORAGE-3` in `/home/user/blackjack1029/docs/microcopy.md`.

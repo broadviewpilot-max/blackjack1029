@@ -70,6 +70,53 @@ Likelihood and impact are my judgment [assumption], not measurements.
 | R10 | localStorage state corrupt or from an older version | Low | Low | Versioned key; reset on parse failure | Theo |
 | R11 | Scope creep (sounds, shaders, strategy hints) | Med | Med | Backlog rule above | Architect |
 
-## Go / no-go on dependencies
+## Go / no-go on dependencies (first-draft decision, unchanged)
 - Go: react, react-dom, vite, @vitejs/plugin-react, tailwindcss, @tailwindcss/vite, vitest, @playwright/test, eslint, typescript-eslint, typescript `~6.0.3`, clsx and tailwind-merge only if a registry component is adopted. Licenses of these packages not checked this session [assumption: permissive]; Theo records `npm ls`/license output at scaffold.
 - No-go for the first draft: any paid plan (React Bits Pro, 21st.dev paid), Netlify Functions, WebGL backgrounds.
+
+---
+
+## Appendix: First draft as built (2026-12-01 review)
+
+Basis: I read the docs, the test titles (`src/engine/engine.test.ts` exists; `src/state/gameStore.test.ts`, `src/App.test.tsx`, `src/shoe/*.test.ts`) and the code named in `docs/architecture.md` section 8. I did **not** run anything [not run]. "Addressed" means a test or code path exists that targets the criterion; it does not mean it passes. QA verifies. Contract deviations are in `docs/architecture.md` section 8.
+
+### Acceptance criteria status (from docs)
+| AC | Status | Evidence | Gap or owner |
+|---|---|---|---|
+| AC-1 payouts (25 / 1250 / push / lose) | Addressed | `gameStore.test.ts` "bet 10 returns 25", "bet 500 returns 1250"; engine settle table in `docs/engine-rules.md` | QA runs |
+| AC-2 soft/hard totals | Addressed | `src/engine/hand.test.ts` | QA runs |
+| AC-3 dealer S17 | Addressed | `engine.test.ts` "dealer play: S17 vs H17"; store test "dealer total stands on soft 17" | |
+| AC-4 split (4 hands, aces, no BJ after split) | Addressed | `engine.test.ts` "split", "split aces"; store tests "allows at most 4 hands", "split aces get one card each" | |
+| AC-5 double | Addressed | `engine.test.ts` "double"; store test "refused when the bankroll cannot cover it" | |
+| AC-6 dealer blackjack with A or 10 up | Addressed | `engine.test.ts` "deal and dealer peek"; store test "dealer blackjack on an ace" | |
+| AC-7 no dealer draw when all busted | Addressed | store test "hit then bust ... dealer does not draw" | |
+| AC-8 `newRound` bet validation | Addressed | `engine.test.ts` "newRound" | |
+| AC-9 local shoe counts, seeds | Addressed | `src/shoe/localShoe.test.ts` | |
+| AC-10 API mapping | Addressed | `src/shoe/mapCard.test.ts`, `apiShoe.test.ts` (synthetic fixtures) | Real API shape unverified (AC-23) |
+| AC-11 fallback after one retry, next reshuffle retries | Addressed | `fallbackShoe.test.ts` (mocked fetch) | |
+| AC-12 all-or-nothing draw | Addressed | `docs/shoe-notes.md` ("state changes only after a fully validated success"; lost-response test) | |
+| AC-13 reshuffle = new shoe, never plain shuffle/return | Addressed | `apiShoe.ts` per `docs/shoe-notes.md` | |
+| AC-14 Playwright, API blocked, play to settled, "Local shoe" shown | **Partial** | `src/App.test.tsx` covers fallback chip in jsdom ("Local deck", wording changed from "Local shoe"). `e2e/` holds only `helpers.ts` and `_probe.spec.ts`; no smoke spec seen | QA: write and run the smoke spec |
+| AC-15 bankroll survives reload | Addressed (jsdom) | `App.test.tsx` "resume and storage" | QA: real-browser check |
+| AC-16 reload mid-round resumes | Addressed (jsdom) | same, plus store tests for pending > 0 | QA: real-browser check |
+| AC-17 reset when broke | Addressed, reworded | `App.test.tsx` "empty bankroll (AC-17)". Trigger is bankroll < 10, not only 0 (bankroll can be 5) | |
+| AC-18 keyboard-only round | Addressed (jsdom) | `App.test.tsx` "keyboard-only round (AC-18)" | QA: real browser |
+| AC-19 reduced motion | Partial | Store/App tests cover the setting and OS flag; actual CSS durations not verified | Luna, QA |
+| AC-20 typecheck, lint, test, build on Node 22 | **Unknown** [not run] | scripts exist in `package.json` | Theo, QA run before any push |
+| AC-21 usable at 375 px | **Unknown** | no test or doc evidence seen | QA / Luna |
+| AC-22 live CORS check | [not run] | sandbox egress blocked (`docs/shoe-notes.md`) | Netlify preview or user's machine |
+| AC-23 record live API behavior | [not run] | same | Sofia, then QA |
+| AC-24 Netlify build and production URL | Gated | `netlify.toml` exists; deploy needs Orchestrator and user | |
+
+### Intentionally cut from the first draft (per coordinator brief; not independently verified in code)
+- **Hold-to-confirm** interactions (destructive actions use a confirm dialog instead; "Reset" asks for confirmation per `App.test.tsx`).
+- **Basic-strategy hints** (already Out in scope; stays Out).
+- **Theme toggle** (single glass theme).
+- **Some animations** (reduced to what the timing table supports; Fast and Reduce-effects settings exist). Exact list: see `docs/ux/microinteractions.md` versus what Luna and Theo shipped; I have not diffed it.
+- Sound (flag persisted, no UI), shader backgrounds, Netlify Functions, analytics, i18n: unchanged from Out.
+
+### Added beyond the original In list (accepted, small, UX-driven; logged so scope is honest)
+Welcome dialog and 3-step coach marks; Rules and Settings overlays; settings for Reduce effects, Fast, and Keyboard shortcuts; keyboard shortcuts; "Rebet" (R); `?shoe=local` query switch; "Dealing..." slow-request notices. None needs new dependencies or secrets. Treat any further additions as backlog (`docs/backlog.md`).
+
+### Risks carried forward
+R1 and R2 are still open (no live API call has ever succeeded). R6 and R7 are for Theo and QA at the first full check run. New: R12, the war room (ADR 0004, Proposed) is the first feature with secrets, spend, and write access to `main`; it is not part of the first draft.
