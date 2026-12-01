@@ -16,6 +16,12 @@ export { defaultReshufflePolicy } from './reshuffle';
 
 const ok = <T>(value: T): Result<T, EngineError> => ({ ok: true, value });
 const err = (error: EngineError): Result<RoundState, EngineError> => ({ ok: false, error });
+/** Indexed read that treats a missing element as a broken invariant (corrupt state), not a user error. */
+function at<T>(a: readonly T[], i: number): T {
+  const v = a[i];
+  if (v === undefined) throw new Error(`engine invariant violated: no element at ${i}`);
+  return v;
+}
 const clone = (s: RoundState): RoundState => structuredClone(s);
 
 /** Deducts bet, returns phase 'dealing' with pending = 4. */
@@ -55,7 +61,7 @@ function canDouble(s: RoundState, h: PlayerHand): boolean {
 function canSplit(s: RoundState, h: PlayerHand): boolean {
   if (h.cards.length !== 2 || s.bankroll < h.bet) return false;
   if (s.hands.length >= s.cfg.maxHands) return false;
-  if (pairKey(h.cards[0], s.cfg) !== pairKey(h.cards[1], s.cfg)) return false;
+  if (pairKey(at(h.cards, 0), s.cfg) !== pairKey(at(h.cards, 1), s.cfg)) return false;
   if (h.splitAces && !s.cfg.resplitAces) return false;
   return true;
 }
@@ -78,7 +84,7 @@ export function apply(state: RoundState, action: Action): Result<RoundState, Eng
   if (state.phase !== 'player-turn') return err('wrong-phase');
   if (!legalActions(state).includes(action)) return err('illegal-action');
   const s = clone(state);
-  const h = s.hands[s.activeHand];
+  const h = at(s.hands, s.activeHand);
   switch (action) {
     case 'stand':
       h.status = 'stood';
@@ -93,16 +99,16 @@ export function apply(state: RoundState, action: Action): Result<RoundState, Eng
       s.pending = 1;
       return ok(s);
     case 'split': {
-      const aces = h.cards[0].rank === 'A';
+      const aces = at(h.cards, 0).rank === 'A';
       s.bankroll -= h.bet;
       const second: PlayerHand = {
-        cards: [h.cards[1]],
+        cards: [at(h.cards, 1)],
         bet: h.bet,
         status: 'active',
         fromSplit: true,
         splitAces: aces,
       };
-      h.cards = [h.cards[0]];
+      h.cards = [at(h.cards, 0)];
       h.fromSplit = true;
       h.splitAces = aces;
       s.hands.splice(s.activeHand + 1, 0, second);
@@ -120,16 +126,16 @@ export function supply(state: RoundState, cards: Card[]): Result<RoundState, Eng
   s.pending = 0;
   if (s.phase === 'dealing') return ok(afterDeal(s, cards));
   if (s.phase === 'player-turn') return ok(afterPlayerDraw(s, cards));
-  s.dealer.cards.push(cards[0]);
+  s.dealer.cards.push(at(cards, 0));
   return ok(dealerStep(s));
 }
 
 function afterDeal(s: RoundState, c: Card[]): RoundState {
-  const hand = s.hands[0];
-  hand.cards = [c[0], c[2]];
-  s.dealer.cards = [c[1], c[3]];
+  const hand = at(s.hands, 0);
+  hand.cards = [at(c, 0), at(c, 2)];
+  s.dealer.cards = [at(c, 1), at(c, 3)];
   const playerBJ = handValue(hand.cards).blackjack;
-  const up = s.dealer.cards[0];
+  const up = at(s.dealer.cards, 0);
   const peek = s.cfg.dealerPeeks && (up.rank === 'A' || isTenValue(up.rank));
   if (peek && handValue(s.dealer.cards).blackjack) {
     hand.status = playerBJ ? 'blackjack' : 'stood';
@@ -145,16 +151,16 @@ function afterDeal(s: RoundState, c: Card[]): RoundState {
 }
 
 function afterPlayerDraw(s: RoundState, c: Card[]): RoundState {
-  const h = s.hands[s.activeHand];
+  const h = at(s.hands, s.activeHand);
   if (h.status === 'doubled') {
-    h.cards.push(c[0]);
+    h.cards.push(at(c, 0));
     if (handValue(h.cards).bust) h.status = 'busted';
     return advance(s);
   }
   if (c.length === 2) {
-    const next = s.hands[s.activeHand + 1];
-    h.cards.push(c[0]);
-    next.cards.push(c[1]);
+    const next = at(s.hands, s.activeHand + 1);
+    h.cards.push(at(c, 0));
+    next.cards.push(at(c, 1));
     for (const x of [h, next]) {
       if ((x.splitAces && s.cfg.splitAcesOneCardOnly) || handValue(x.cards, { fromSplit: true }).total === 21) {
         x.status = 'stood';
@@ -162,7 +168,7 @@ function afterPlayerDraw(s: RoundState, c: Card[]): RoundState {
     }
     return advance(s);
   }
-  h.cards.push(c[0]);
+  h.cards.push(at(c, 0));
   const v = handValue(h.cards, { fromSplit: h.fromSplit });
   if (v.bust) h.status = 'busted';
   else if (v.total === 21) h.status = 'stood';
