@@ -1,0 +1,627 @@
+{
+ "welcome": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 6,
+    "targets": [
+     "#_r_2_",
+     ".welcome__money",
+     ".sheet__text:nth-child(3)"
+    ]
+   }
+  ],
+  "passes": 28
+ },
+ "coach-1": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "targets": [
+     ".glass-button--block"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 15,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 38
+ },
+ "coach-2": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "targets": [
+     ".glass-button--block"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 15,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 38
+ },
+ "coach-3": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "targets": [
+     ".glass-button--block"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 15,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 38
+ },
+ "coach-3-again": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "targets": [
+     ".glass-button--block"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 15,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 38
+ },
+ "betting": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "targets": [
+     ".glass-button--primary"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 13,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 36
+ },
+ "rules": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 14,
+    "targets": [
+     "#_r_2_",
+     "section:nth-child(1) > h3",
+     "section:nth-child(1) > p"
+    ]
+   }
+  ],
+  "passes": 31
+ },
+ "settings": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 16,
+    "targets": [
+     "#_r_3_",
+     "#_r_4_-l",
+     "#_r_4_-h"
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 3,
+    "targets": [
+     "button[aria-labelledby=\"_r_4_-l\"]",
+     "button[aria-labelledby=\"_r_5_-l\"]",
+     "button[aria-labelledby=\"_r_6_-l\"]"
+    ]
+   }
+  ],
+  "passes": 29
+ },
+ "settings-confirm": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 17,
+    "targets": [
+     "#_r_3_",
+     "#_r_4_-l",
+     "#_r_4_-h"
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 3,
+    "targets": [
+     "button[aria-labelledby=\"_r_4_-l\"]",
+     "button[aria-labelledby=\"_r_5_-l\"]",
+     "button[aria-labelledby=\"_r_6_-l\"]"
+    ]
+   }
+  ],
+  "passes": 29
+ },
+ "dealing-midflight": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 2,
+    "targets": [
+     "button[aria-label=\"Double, adds 10 chips\"]",
+     "button[aria-label=\"Split, adds 10 chips\"]"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 27,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 37
+ },
+ "player-turn": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 2,
+    "targets": [
+     "button[aria-label=\"Double, adds 10 chips\"]",
+     "button[aria-label=\"Split, adds 10 chips\"]"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 29,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 37
+ },
+ "split-two-hands": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 2,
+    "targets": [
+     "button[aria-label=\"Double, adds 10 chips\"]",
+     "button[aria-label=\"Split, adds 10 chips\"]"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 35,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 38
+ },
+ "dealer-turn": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 2,
+    "targets": [
+     "button[aria-label=\"Double, adds 10 chips\"]",
+     "button[aria-label=\"Split, adds 10 chips\"]"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 33,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 38
+ },
+ "result": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "targets": [
+     ".glass-button--primary"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 39,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 40
+ },
+ "double-disabled-reason": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 2,
+    "targets": [
+     "button[aria-label=\"Double, adds 10 chips\"]",
+     "button[aria-label=\"Split, adds 10 chips\"]"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 29,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 38
+ },
+ "bust-result": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "targets": [
+     ".glass-button--primary"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 34,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 38
+ },
+ "empty-bankroll": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 27,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 37
+ },
+ "api-fallback-notice": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "targets": [
+     ".glass-button--primary"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 30,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 38
+ },
+ "reduced-effects-player-turn": {
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 2,
+    "targets": [
+     "button[aria-label=\"Double, adds 10 chips\"]",
+     "button[aria-label=\"Split, adds 10 chips\"]"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 29,
+    "targets": [
+     "h1",
+     ".chip-playmoney",
+     ".bankroll__label"
+    ]
+   }
+  ],
+  "passes": 37
+ },
+ "mobile-betting": {
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 11,
+    "targets": [
+     ".chip-playmoney",
+     ".bankroll__label",
+     ".bankroll__value"
+    ]
+   }
+  ],
+  "passes": 36
+ },
+ "mobile-player-turn": {
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".action-bar"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "nodes": 24,
+    "targets": [
+     ".chip-playmoney",
+     ".bankroll__label",
+     ".bankroll__value"
+    ]
+   }
+  ],
+  "passes": 37
+ }
+}

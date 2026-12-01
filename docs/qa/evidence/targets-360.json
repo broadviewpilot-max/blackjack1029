@@ -1,0 +1,261 @@
+{
+ "summary": {
+  "viewport": "360x800",
+  "under44": {
+   "Clear bet": "96.8x40 (result)"
+  },
+  "under24": {}
+ },
+ "all": {
+  "betting": [
+   {
+    "name": "Skip to table",
+    "w": 127.7,
+    "h": 49.2,
+    "cls": "skip-link"
+   },
+   {
+    "name": "Rules and help",
+    "w": 48,
+    "h": 48,
+    "cls": "glass-button glass-button--icon"
+   },
+   {
+    "name": "Settings",
+    "w": 48,
+    "h": 48,
+    "cls": "glass-button glass-button--icon"
+   },
+   {
+    "name": "Dismiss notice",
+    "w": 88.1,
+    "h": 44,
+    "cls": "glass-button glass-button--sm banner__ac"
+   },
+   {
+    "name": "Bet: 10 chips. Remove last chip.",
+    "w": 80,
+    "h": 80,
+    "cls": "bet-spot panel--dashed"
+   },
+   {
+    "name": "Add 10 chips",
+    "w": 52,
+    "h": 52,
+    "cls": "chip chip--sm chip--10"
+   },
+   {
+    "name": "Add 50 chips",
+    "w": 52,
+    "h": 52,
+    "cls": "chip chip--sm chip--50"
+   },
+   {
+    "name": "Add 100 chips",
+    "w": 52,
+    "h": 52,
+    "cls": "chip chip--sm chip--100"
+   },
+   {
+    "name": "Add 500 chips",
+    "w": 52,
+    "h": 52,
+    "cls": "chip chip--sm chip--500"
+   },
+   {
+    "name": "Clear bet",
+    "w": 96.8,
+    "h": 40,
+    "cls": "glass-button glass-button--sm"
+   },
+   {
+    "name": "Deal 10",
+    "w": 318,
+    "h": 56,
+    "cls": "glass-button glass-button--primary glass"
+   }
+  ],
+  "rules": [
+   {
+    "name": "Close",
+    "w": 48,
+    "h": 48,
+    "cls": "glass-button glass-button--icon"
+   },
+   {
+    "name": "Replay tour",
+    "w": 131.4,
+    "h": 48,
+    "cls": "glass-button"
+   },
+   {
+    "name": "Close",
+    "w": 86.8,
+    "h": 48,
+    "cls": "glass-button glass-button--primary"
+   }
+  ],
+  "settings": [
+   {
+    "name": "Close",
+    "w": 48,
+    "h": 48,
+    "cls": "glass-button glass-button--icon"
+   },
+   {
+    "name": "Reduce effectsTurns off blur, glow, and ",
+    "w": 318,
+    "h": 82.8,
+    "cls": "setting-row"
+   },
+   {
+    "name": "Fast modeShorter animations. Cards still",
+    "w": 318,
+    "h": 82.8,
+    "cls": "setting-row"
+   },
+   {
+    "name": "Keyboard shortcutsSingle-key shortcuts s",
+    "w": 318,
+    "h": 103.1,
+    "cls": "setting-row"
+   },
+   {
+    "name": "Reset bankroll",
+    "w": 154.2,
+    "h": 48,
+    "cls": "glass-button"
+   },
+   {
+    "name": "Replay tour",
+    "w": 131.4,
+    "h": 48,
+    "cls": "glass-button"
+   },
+   {
+    "name": "Close",
+    "w": 86.8,
+    "h": 48,
+    "cls": "glass-button glass-button--primary"
+   }
+  ],
+  "playerTurn": [
+   {
+    "name": "Skip to table",
+    "w": 127.7,
+    "h": 49.2,
+    "cls": "skip-link"
+   },
+   {
+    "name": "Rules and help",
+    "w": 48,
+    "h": 48,
+    "cls": "glass-button glass-button--icon"
+   },
+   {
+    "name": "Settings",
+    "w": 48,
+    "h": 48,
+    "cls": "glass-button glass-button--icon"
+   },
+   {
+    "name": "Dismiss notice",
+    "w": 88.1,
+    "h": 44,
+    "cls": "glass-button glass-button--sm banner__ac"
+   },
+   {
+    "name": "HitH",
+    "w": 155,
+    "h": 52,
+    "cls": "glass-button action-btn"
+   },
+   {
+    "name": "StandS",
+    "w": 155,
+    "h": 52,
+    "cls": "glass-button action-btn"
+   },
+   {
+    "name": "Double, adds 10 chips",
+    "w": 155,
+    "h": 52,
+    "cls": "glass-button action-btn"
+   },
+   {
+    "name": "Split, adds 10 chips",
+    "w": 155,
+    "h": 52,
+    "cls": "glass-button action-btn"
+   }
+  ],
+  "result": [
+   {
+    "name": "Skip to table",
+    "w": 127.7,
+    "h": 49.2,
+    "cls": "skip-link"
+   },
+   {
+    "name": "Rules and help",
+    "w": 48,
+    "h": 48,
+    "cls": "glass-button glass-button--icon"
+   },
+   {
+    "name": "Settings",
+    "w": 48,
+    "h": 48,
+    "cls": "glass-button glass-button--icon"
+   },
+   {
+    "name": "Dismiss notice",
+    "w": 88.1,
+    "h": 44,
+    "cls": "glass-button glass-button--sm banner__ac"
+   },
+   {
+    "name": "Bet: 10 chips. Remove last chip.",
+    "w": 80,
+    "h": 80,
+    "cls": "bet-spot panel--dashed"
+   },
+   {
+    "name": "Add 10 chips",
+    "w": 52,
+    "h": 52,
+    "cls": "chip chip--sm chip--10"
+   },
+   {
+    "name": "Add 50 chips",
+    "w": 52,
+    "h": 52,
+    "cls": "chip chip--sm chip--50"
+   },
+   {
+    "name": "Add 100 chips",
+    "w": 52,
+    "h": 52,
+    "cls": "chip chip--sm chip--100"
+   },
+   {
+    "name": "Add 500 chips",
+    "w": 52,
+    "h": 52,
+    "cls": "chip chip--sm chip--500"
+   },
+   {
+    "name": "Clear bet",
+    "w": 96.8,
+    "h": 40,
+    "cls": "glass-button glass-button--sm"
+   },
+   {
+    "name": "Deal again, bet 10",
+    "w": 318,
+    "h": 56,
+    "cls": "glass-button glass-button--primary glass"
+   }
+  ]
+ }
+}

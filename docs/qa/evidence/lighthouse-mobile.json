@@ -1,0 +1,71 @@
+{
+ "lighthouseVersion": "13.6.0",
+ "formFactor": "mobile",
+ "throttling": "simulate",
+ "cpuSlowdown": 4,
+ "rtt": 150,
+ "throughputKbps": 1638.4,
+ "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "url": "http://127.0.0.1:4173/?shoe=local",
+ "warnings": [],
+ "scores": {
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 96,
+  "seo": 91
+ },
+ "metrics": {
+  "first-contentful-paint": "0.8 s",
+  "largest-contentful-paint": "0.8 s",
+  "total-blocking-time": "20 ms",
+  "cumulative-layout-shift": "0.01",
+  "speed-index": "0.8 s",
+  "interactive": "1.2 s",
+  "total-byte-weight": "Total size was 103 KiB"
+ },
+ "consoleErrors": [
+  {
+   "source": "network",
+   "description": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "sourceLocation": {
+    "type": "source-location",
+    "url": "http://127.0.0.1:4173/favicon.ico",
+    "urlProvider": "network",
+    "line": 0,
+    "column": 0
+   }
+  }
+ ],
+ "failed": [
+  {
+   "id": "errors-in-console",
+   "score": 0,
+   "display": null,
+   "title": "Browser errors were logged to the console"
+  },
+  {
+   "id": "unused-javascript",
+   "score": 0.5,
+   "display": "Est savings of 50 KiB",
+   "title": "Reduce unused JavaScript"
+  },
+  {
+   "id": "robots-txt",
+   "score": 0,
+   "display": "15 errors found",
+   "title": "robots.txt is not valid"
+  },
+  {
+   "id": "network-dependency-tree-insight",
+   "score": 0,
+   "display": null,
+   "title": "Network dependency tree"
+  },
+  {
+   "id": "render-blocking-insight",
+   "score": 0,
+   "display": "Est savings of 150 ms",
+   "title": "Render-blocking requests"
+  }
+ ]
+}
