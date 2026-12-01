@@ -684,10 +684,12 @@ export class GameStore {
       bet: sum(chips),
     });
     if (empty) this.say('SR-36', C.t('EMPTY-01'));
+    // The Deal / Reset control only exists once the flow is no longer busy, so release first, then move focus.
+    // Chips stay usable while a new shoe is prepared (S1f).
+    this.setBusy(false);
     this.requestFocus(empty ? 'reset' : 'deal');
     this.persist();
     if (this.needsReshuffle()) {
-      this.setBusy(false); // chips stay usable while the new shoe is prepared (S1f)
       try {
         await this.reshuffleShoe(ep);
       } catch (e) {
@@ -721,7 +723,7 @@ export class GameStore {
     const cfg = this.cfg;
     const cap = Math.min(v.lastBet, cfg.maxBet, Math.floor(refund / cfg.betUnit) * cfg.betUnit);
     const chips = cap >= cfg.minBet ? decompose(cap, cfg.chips) : [];
-    this.commit({ round: null, bankroll: refund, chips, bet: sum(chips), holeUp: false, fresh: {}, result: null, delta: null, slow: null });
+    this.commit({ round: null, bankroll: refund, chips, bet: sum(chips), holeUp: false, fresh: {}, result: null, delta: null, slow: null, busy: false });
     this.addNotice('error', C.t('ERR-07'));
     this.say('SR-30', C.t('ERR-07'));
     this.requestFocus('deal');

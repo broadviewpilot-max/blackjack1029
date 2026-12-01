@@ -102,8 +102,8 @@ describe('keyboard-only round (AC-18) and focus', () => {
     key('s');
     await waitFor(() => expect(document.activeElement).toBe(btn(/^Deal again, bet 10$/)));
     // the result is announced once, as one combined message
-    const results = said().filter((t) => t.includes('Bankroll'));
-    expect(results).toHaveLength(1);
+    await waitFor(() => expect(said().filter((t) => t.includes('Bankroll '))).toHaveLength(1));
+    expect(said().filter((t) => t.includes('Bankroll '))[0]).toBe('Dealer has 17. You lose 10. Bankroll 990 chips.');
     await waitFor(() => expect(screen.getByTestId('live-region').textContent).toBe(said().at(-1)));
   });
 
@@ -367,16 +367,16 @@ describe('shoe indicator and notices', () => {
   it('fallback: neutral notice with Dismiss and a persistent "Local deck" chip; it collapses into the chip at the next Deal and can be dismissed', async () => {
     setup({ script: '', shoe: degradedShoe() });
     const text = "Couldn't reach the card service. Playing with a local deck.";
-    const note = await screen.findByText(text);
-    const banner = note.closest('[data-testid="notice"]') as HTMLElement;
-    expect(banner).toBeTruthy();
+    const banners = () => screen.queryAllByTestId('notice').filter((n) => n.textContent?.includes(text));
+    await waitFor(() => expect(banners()).toHaveLength(1));
+    const banner = banners()[0] as HTMLElement;
     expect(banner.className).toContain('banner');
     expect(document.querySelector('.chip-local')?.textContent).toBe('Local deck');
     const dismiss = within(banner).getByRole('button', { name: 'Dismiss notice' });
     act(() => dismiss.focus());
     fireEvent.click(dismiss);
-    await waitFor(() => expect(screen.queryByText(text)).toBeNull());
-    expect(document.activeElement).not.toBe(document.body); // focus moved on, not lost
+    await waitFor(() => expect(banners()).toHaveLength(0));
+    await waitFor(() => expect(document.activeElement).not.toBe(document.body)); // focus moved on, not lost
     expect(document.querySelector('.chip-local')).toBeTruthy();
   });
 
@@ -397,5 +397,47 @@ describe('reshuffle flow', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Stand' }));
     await screen.findByText('New shoe ready.');
     expect(document.querySelector('.shoe')?.getAttribute('data-state')).toBe('idle');
+  });
+});
+
+describe('lifecycle and motion', () => {
+  it('works under StrictMode (double mount) and aborts in-flight shoe work on unmount', async () => {
+    const inner = scriptedShoe('10S 9H 7D 8C');
+    const abort = vi.fn();
+    const shoe: ShoeLike = {
+      draw: (n) => inner.draw(n),
+      reshuffle: () => inner.reshuffle(),
+      status: () => inner.status(),
+      snapshot: () => inner.snapshot(),
+      abortInFlight: abort,
+    };
+    const { StrictMode } = await import('react');
+    const view = render(
+      <StrictMode>
+        <App storage={seed()} createShoe={() => Promise.resolve(shoe)} announcer={new Announcer({ spacingMs: 0, dedupeMs: 0 })} timing={INSTANT} osReduced={false} />
+      </StrictMode>,
+    );
+    fireEvent.click(btn(/^Deal 10$/));
+    await screen.findByRole('button', { name: 'Stand' });
+    expect(screen.getAllByRole('img', { name: /of/ })).toHaveLength(3);
+    view.unmount();
+    expect(abort).toHaveBeenCalled();
+  });
+
+  it('OS reduced motion turns "Reduce effects" on by default; an explicit Off keeps motion reduced and says so', async () => {
+    const storage = new MemoryStorage();
+    const view = render(
+      <App storage={storage} createShoe={() => Promise.resolve(scriptedShoe('10S 9H 7D 8C'))} announcer={new Announcer({ spacingMs: 0 })} timing={INSTANT} osReduced={true} />,
+    );
+    await screen.findByRole('dialog', { name: 'Welcome to the table' });
+    expect(document.documentElement.dataset.reduceEffects).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Start playing' }));
+    fireEvent.click(btn('Settings'));
+    const sw = await screen.findByRole('switch', { name: 'Reduce effects' });
+    expect(sw.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(sw);
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByText(/Your device also asks for less motion, so motion stays reduced\./)).toBeTruthy();
+    view.unmount();
   });
 });

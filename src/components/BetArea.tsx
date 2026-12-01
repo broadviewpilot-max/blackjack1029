@@ -5,9 +5,14 @@ import {
 } from '../state/copy';
 import { EmptyBankroll } from './EmptyBankroll';
 
-function StaticChip({ value, i }: { value: number; i: number }) {
+function StaticChip({ value, i, land }: { value: number; i: number; land?: boolean }) {
   return (
-    <span className={`chip chip--sm chip--${value} chip--static`} style={{ '--i': i } as React.CSSProperties} aria-hidden="true">
+    <span
+      className={`chip chip--sm chip--${value} chip--static`}
+      data-anim={land ? 'land' : undefined}
+      style={{ '--i': i } as React.CSSProperties}
+      aria-hidden="true"
+    >
       <span className="chip__face">{value}</span>
     </span>
   );
@@ -62,7 +67,7 @@ export function BetArea({ view, store }: { view: GameView; store: GameStore }) {
             >
               <span className="chip-stack">
                 {stack.map((c, i) => (
-                  <StaticChip key={i} value={c} i={i} />
+                  <StaticChip key={i} value={c} i={i} land={i === stack.length - 1} />
                 ))}
               </span>
             </button>

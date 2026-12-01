@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   t, HAND_N, HAND_SOFT, TAG_BUST, TAG_STAND, BET_LABEL,
 } from '../state/copy';
@@ -28,6 +29,13 @@ export function PlayerArea({ view }: { view: GameView }) {
   const hands = round?.hands ?? [];
   const n = hands.length;
   const turn = round?.phase === 'player-turn';
+  const activeIndex = turn ? round.activeHand : -1;
+
+  // Keep the active hand visible above the docked action bar (WCAG 2.4.11); the CSS scroll-margin accounts for the bar.
+  useEffect(() => {
+    if (activeIndex < 0) return;
+    document.querySelector<HTMLElement>('.player .hand[data-active="true"]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeIndex, n]);
 
   return (
     <section className="panel player" aria-label={n > 1 ? `${t('HAND-YOU')}s` : t('HAND-YOU')} data-coach="totals">
