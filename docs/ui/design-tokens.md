@@ -8,7 +8,7 @@ WCAG 2.x relative luminance and ratio; every translucent layer is composited (sR
 
 | Surface | Used where | Worst-case backdrop | Why |
 |---|---|---|---|
-| `.glass` (alpha .58) | header bar, action bar | lightest point of the table gradient `#1A7A62` | Layout rule: `.glass` never sits over cards or chips. |
+| `.glass-strong` (alpha .86; was `.glass` .58, changed in the 2026-12-01 review) | header bar, action bar | white (a card behind) or `#1A7A62` | Layout rule: plain `.glass` (.72) never sits over cards or chips; the sticky header and action bar do, so they use `.glass-strong`. |
 | `.glass-strong` (alpha .80) | sheets/modals, banners | pure white behind | Anything (a white card face) may be behind an overlay. |
 | `.panel` zone (tint .45, no blur) | dealer/player/bet zones | `#1A7A62` | Zones sit on the felt. |
 | `.total`, `.hand__bet`, `.status-chip` (tint .78) | pills | `#1A7A62` and white | Pills can overlap card edges. |
@@ -23,7 +23,7 @@ Limits [assumption]: the script does not model `saturate(150%)` on the blurred b
 |---|---|---|
 | `--bg-table-center/mid/edge` | `#1A7A62` / `#0C4237` / `#04120F` | Felt gradient (radial, center at 50% 38%) |
 | `--glass-tint-rgb` | `10 24 28` | Tint for all glass and pills |
-| `--glass-alpha` / `--glass-alpha-strong` | 0.58 / 0.80 | Surface opacity |
+| `--glass-alpha` / `--glass-alpha-strong` | 0.72 / 0.86 | Surface opacity |
 | `--glass-border` / `--glass-border-control` | white .22 / white .56 | Decorative edge / interactive boundary (>= 3:1) |
 | `--glass-highlight` | white .28 | Specular top edge (inset 1px) |
 | `--glass-sheen` | white .06 | Top gradient on glass |

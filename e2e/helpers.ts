@@ -12,7 +12,6 @@ export function card(code: Code, uid: number) {
   return { id: `${code}#${uid}`, code, rank: m[1], suit: m[2] };
 }
 
-const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const SUITS = ['S', 'H', 'D', 'C'];
 
 /**
@@ -180,7 +179,11 @@ export async function mockDeckApi(page: Page, script: Code[], opts: { delayMs?: 
       state.calls.push({ kind: 'draw', url });
       const n = Number(m[2]);
       const codes: string[] = [];
-      for (let i = 0; i < n; i++) codes.push(script[pos] ?? `${['2', '3', '4', '5', '6'][(pos - script.length) % 5]}${['S', 'H', 'D', 'C'][Math.floor((pos - script.length) / 5) % 4]}`), pos++;
+      for (let i = 0; i < n; i++) {
+        const k = pos - script.length;
+        codes.push(script[pos] ?? `${['2', '3', '4', '5', '6'][k % 5]}${['S', 'H', 'D', 'C'][Math.floor(k / 5) % 4]}`);
+        pos++;
+      }
       return route.fulfill({ status: 200, headers: cors, body: JSON.stringify({ success: true, deck_id: m[1], cards: codes.map(apiCardJson), remaining: 312 - pos }) });
     }
     return route.fulfill({ status: 404, headers: cors, body: '{}' });

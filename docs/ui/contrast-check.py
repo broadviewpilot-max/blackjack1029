@@ -33,7 +33,7 @@ print("\n## DARK THEME")
 TABLE_LIGHT = h('#1A7A62')   # lightest point of the table gradient (worst case for light text on dark glass)
 TABLE_EDGE  = h('#04120F')
 TINT = h('#0A181C')
-A_GLASS, A_STRONG = 0.58, 0.80
+A_GLASS, A_STRONG = 0.72, 0.86   # was 0.58 / 0.80 (review 2026-12-01: ghosting of cards under the sticky header)
 TEXT, MUTED, DISABLED = h('#F4F8F6'), h('#B7C6C1'), h('#93A39E')
 GOLD_TXT = h('#F5C451'); FOCUS = h('#9AD8FF')
 WIN, LOSS, PUSH = h('#6EE7B0'), h('#FF9B8E'), h('#C9D3FF')
@@ -89,6 +89,24 @@ chk("text on --surface-solid over white", TEXT, solid, 4.5)
 chk("text-muted on --surface-solid over white", MUTED, solid, 4.5)
 red_ = over(TINT, .96, WHITE)
 chk("reduce-effects glass (a=.96) muted over white", MUTED, red_, 4.5)
+
+print("-- review 2026-12-01: pairs added after the real-render check")
+# A white card face blurred behind the sticky header (worst case: glass at .72 / strong .86 over a white card).
+pc = over(TINT, A_STRONG, WHITE)
+chk("header text on glass-strong (.86) over a white card behind", TEXT, pc, 4.5)
+chk("header muted label on glass-strong (.86) over a white card behind", MUTED, pc, 4.5)
+chk("banner info icon (focus-ring blue) on glass-strong (.86) over white (UI 3:1)", FOCUS, pc, 3.0)
+# Evidence for the layout rule (INFO, not counted): plain .glass (.72) over a white card fails muted text,
+# so the sticky header and the action bar MUST use .glass-strong, never .glass.
+_r = ratio(MUTED, over(TINT, A_GLASS, WHITE))
+print(f"INFO    {_r:6.2f}  muted text on plain .glass over a white card (below 4.5: do not put .glass over cards)")
+# Switch: knob and track. On = dark knob on gold track; off = light knob on tinted track.
+chk("switch ON: dark knob on gold track (UI 3:1)", GOLD_TEXT_ON, GOLD_TXT, 3.0)
+off_track = over(WHITE, .08, panel_str)
+chk("switch OFF: light knob on track (UI 3:1)", TEXT, off_track, 3.0)
+chk("switch OFF: track border (white .56) vs panel (UI 3:1)", over(WHITE, .56, panel_str), panel_str, 3.0)
+# Active-hand label (gold) sits on .panel zone; the notch/border are gold on zone.
+chk("active hand gold border/notch vs .panel zone (UI 3:1)", GOLD_TXT, zone, 3.0)
 
 print("-- table / cards / chips")
 CARD_FACE = h('#FCFBF7'); RED = h('#B3122B'); BLACKSUIT = h('#12161C')

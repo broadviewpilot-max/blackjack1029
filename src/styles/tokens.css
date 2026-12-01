@@ -26,7 +26,7 @@
   /* ---- Glass ------------------------------------------------------ */
   --glass-tint-rgb: 10 24 28;          /* space separated for rgb(... / a) */
   --glass-alpha: 0.72;                 /* .glass: header/status; 0.58 let blurred cards ghost through the sticky header */
-  --glass-alpha-strong: 0.8;           /* .glass-strong: safe over white */
+  --glass-alpha-strong: 0.86;          /* .glass-strong: header, action bar, sheets, banner: ghosting of cards stays under ~3% */
   --glass-blur-sm: 10px;
   --glass-blur-md: 16px;
   --glass-blur-lg: 24px;

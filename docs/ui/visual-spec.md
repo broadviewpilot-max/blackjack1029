@@ -111,7 +111,7 @@ header -> status area -> dealer area -> player area (1 to 4 hands) -> bet area -
 ```
 
 - Card width 56 px (1 to 2 hands) or 48 px (3 to 4 hands in a 2 x 2 grid). Smallest rank text 14 px, smallest corner suit 11 px.
-- Betting phase: the action bar holds only Clear and a full-width **Deal {bet}** button; play phase: the 2 x 2 grid; result phase: one full-width **Deal again**. The bar height changes between 76 and 128 px; the page reserves `padding-bottom: 140px` so the player area never hides under it (this is also why `.glass` may stay at alpha .58: nothing sits behind it).
+- Betting phase: the action bar holds only Clear and a full-width **Deal {bet}** button; play phase: the 2 x 2 grid; result phase: one full-width **Deal again**. The bar height changes between 76 and 128 px; the page reserves `padding-bottom: 140px` so the player area never hides under it (review 2026-12-01: the page does scroll under the bar and header, so both must be `.glass-strong`, see docs/ui/review.md).
 - Overlays are bottom sheets (max 88 dvh, scrolling inside); at >= 640 px they center (max 560 px wide).
 - Minimum target 48 px, spacing >= 8 px (UX MI-06).
 - Header icons are 48 x 48 (`.glass-button--icon`).

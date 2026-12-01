@@ -40,7 +40,6 @@ test.describe('AC-15..19 + F2', () => {
     await open(page, '?shoe=local', { bankroll: 10, lastBet: 10, shoe: stackedShoe(['10H', '10D', '6S', '9C']) });
     await deal(page);
     await act(page, 'stand').click();
-    await waitSettled(page).catch(() => undefined);
     await expect(page.getByRole('button', { name: 'Reset bankroll' }).first()).toBeVisible({ timeout: 15000 });
     expect(await bankrollNum(page)).toBe(0);
     const panel = await page.locator('.empty-panel').innerText();
