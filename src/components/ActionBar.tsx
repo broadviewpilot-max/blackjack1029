@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
 import { legalActions } from '../engine';
 import {
   t, ACT_DOUBLE, ACT_DOUBLE_NAME, ACT_SPLIT, ACT_SPLIT_NAME, DEAL_AGAIN, DEAL_AGAIN_NAME, DEAL_LABEL,
@@ -84,8 +84,8 @@ export function ActionBar({ view, store }: { view: GameView; store: GameStore })
           {states.map((s) => {
             const rid = `${uid}-${s.action}-reason`;
             return (
+              <Fragment key={s.action}>
               <button
-                key={s.action}
                 type="button"
                 className="glass-button action-btn"
                 aria-label={s.name}
@@ -98,8 +98,9 @@ export function ActionBar({ view, store }: { view: GameView; store: GameStore })
               >
                 <span>{s.label}</span>
                 {keys ? <kbd className="glass-button__key" aria-hidden="true">{s.key}</kbd> : null}
-                {!s.enabled && s.reason ? <span id={rid} className="sr-only">{s.reason}</span> : null}
               </button>
+              {!s.enabled && s.reason ? <span id={rid} className="sr-only">{s.reason}</span> : null}
+              </Fragment>
             );
           })}
         </div>

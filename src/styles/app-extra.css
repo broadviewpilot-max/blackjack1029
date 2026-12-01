@@ -50,7 +50,7 @@ body {
   padding: var(--space-3) 0 var(--space-4);
 }
 .table:focus { outline: none; }
-@media (min-width: 640px) { .app { padding-bottom: 168px; } .table { gap: var(--space-4); } }
+@media (min-width: 640px) { .app { padding-bottom: 188px; } .table { gap: var(--space-4); } }
 
 /* ---------- header ---------- */
 .app-header {

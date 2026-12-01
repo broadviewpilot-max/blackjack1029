@@ -10,7 +10,8 @@ These actions need the **user's explicit approval**, relayed through the Orchest
 | Action | Gate |
 |---|---|
 | Production or preview deploy (`netlify deploy`, `netlify deploy --prod`, any Netlify write API) | Ask first, every time |
-| `git push` to `main` (or any branch other than the session's development branch) | Ask first |
+| `git push` to `main` | **Pre-authorized by the user (2026-12-01)**, but only after typecheck, lint, tests, and build pass; state what changed in the message |
+| `git push` to any other branch, force-push, history rewrite, deleting branches | Ask first |
 | Paid plans, subscriptions, purchases (for example a 21st.dev or React Bits Pro plan) | Ask first |
 | Publishing, sending, or posting anything outside the repo | Ask first |
 | Widening an agent's tools or permissions (adding `Agent`, `Bash`, deploy tools) | Ask first |

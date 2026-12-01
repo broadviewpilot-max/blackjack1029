@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
 import { isBettingState, isEmpty, type GameStore, type GameView } from '../state/gameStore';
 import {
   t, BET_CHIP, BET_LABEL, BET_SPOT_REMOVE, DIS_CHIP_FUNDS, DIS_CHIP_MAX, fmt,
@@ -83,8 +83,8 @@ export function BetArea({ view, store }: { view: GameView; store: GameStore }) {
                 const disabled = r !== null;
                 const rid = `${uid}-chip-${c}`;
                 return (
+                  <Fragment key={c}>
                   <button
-                    key={c}
                     type="button"
                     className={`chip chip--sm chip--${c}`}
                     aria-label={BET_CHIP(c)}
@@ -94,8 +94,9 @@ export function BetArea({ view, store }: { view: GameView; store: GameStore }) {
                     onClick={() => (disabled ? store.explain(r) : store.addChip(c))}
                   >
                     <span className="chip__face">{fmt(c)}</span>
-                    {disabled ? <span id={rid} className="sr-only">{r}</span> : null}
                   </button>
+                  {disabled ? <span id={rid} className="sr-only">{r}</span> : null}
+                  </Fragment>
                 );
               })}
             </div>

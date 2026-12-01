@@ -5,6 +5,11 @@ This repository is worked on by a team of 10 Claude Code agents defined in `.cla
 ## Phase gate
 **The first-draft build is AUTHORIZED (user, 2026-12-01).** The team builds the first draft of the app. The user also authorized, **for this first draft only**: pushing it to `main` and deploying it to Netlify. Any later push, deploy, spend, or scope beyond the first draft needs fresh approval.
 
+## Standing decisions (user, 2026-12-01)
+- **Direct-to-`main`:** the user wants agents to push **directly to `main`** (no branch/PR step). Condition set by the team: typecheck, lint, tests, and build must pass before any push; every push message states what changed; the user can revert any push.
+- **API costs:** pay-per-use Claude API costs are fine for the planned "war room" page.
+- Deploys to Netlify remain a separate action and still need the Netlify site set up by the user; paid plans and new spend beyond API usage still need approval.
+
 ## Fixed constraints
 - **Deployment: Netlify only.** No other host.
 - **Play money only** (assumption, pending user confirmation): no real-money wagering.

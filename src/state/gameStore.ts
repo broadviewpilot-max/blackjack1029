@@ -218,7 +218,7 @@ export class GameStore {
         bankroll = d.bankroll;
         round = d.round;
       }
-      if (!round && bankroll >= cfg.minBet) {
+      if ((!round || round.phase === 'settled') && bankroll >= cfg.minBet) {
         addNotice('welcome-back', C.NOTICE_01(bankroll));
         this.initialSay.push({ id: 'SR-35', text: C.NOTICE_01(bankroll) });
       }
@@ -293,7 +293,7 @@ export class GameStore {
     );
     const r = this.view.round;
     if (this.view.overlay === null) this.requestFocus(r && r.phase === 'player-turn' ? 'action' : 'deal');
-    if (r && r.phase !== 'settled') void this.resume(r);
+    if (r && r.phase !== 'settled' && (r.pending > 0 || r.phase === 'dealer-turn')) void this.resume(r);
   }
 
   /** Cancel in-flight work (unmount). Reversible with start(). */
@@ -605,7 +605,7 @@ export class GameStore {
       let state = applied.value;
       this.commit({ round: state, bankroll: state.bankroll });
       this.persist();
-      if (state.pending > 0) state = await this.drawInto(state, ep);
+      if (state.pending > 0 && state.phase === 'player-turn') state = await this.drawInto(state, ep);
       this.sayAll(narrateAction(action, round, state));
       await this.continueRound(state, ep, false);
     } catch (e) {
