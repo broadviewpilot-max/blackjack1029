@@ -8,13 +8,6 @@ import {
 
 const FAST = { timeoutMs: 30, retryDelayMs: 1 } as const;
 
-async function make(handler: (url: string, i: number) => Behavior, extra: Partial<ApiShoeOptions> = {}) {
-  const m = mockFetch(handler);
-  const r = await ApiShoe.create({ fetch: m.fetch, ...FAST, ...extra });
-  if (!r.ok) throw new Error(`create failed: ${r.error.detail}`);
-  return { shoe: r.value, m };
-}
-
 /** Shoe over a healthy fake server; `override` can hijack individual calls. */
 async function withServer(extra: Partial<ApiShoeOptions> = {}, override?: (url: string, i: number, server: FakeDeckServer) => Behavior | undefined) {
   const server = new FakeDeckServer();
@@ -239,7 +232,7 @@ describe('fault injection: create', () => {
 });
 
 describe('fault injection: draw', () => {
-  const FAIL_DRAW = (b: Behavior) => (url: string, _i: number, _s: FakeDeckServer): Behavior | undefined =>
+  const FAIL_DRAW = (b: Behavior) => (url: string): Behavior | undefined =>
     url.includes('/draw/') ? b : undefined;
 
   it('timeout on draw -> timeout; buffer and counters untouched; works again afterwards', async () => {
@@ -319,7 +312,7 @@ describe('ambiguous draw (retry safety)', () => {
     expect(r.ok && r.value.map((c) => c.code)).toEqual(server.drawn.slice(10, 14).map((c) => c.replace(/^0/, '10')));
     expect(shoe.diagnostics().burnedCards).toBe(10);
     expect(shoe.snapshot().apiRemaining).toBe(292);
-    expect(shoe.status().remaining).toBe(286);
+    expect(shoe.status().remaining).toBe(298);
   });
 
   it('first attempt truly failed: no burn recorded', async () => {

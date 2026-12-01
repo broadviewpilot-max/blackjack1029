@@ -61,6 +61,12 @@ export class FallbackShoe implements ShoeProvider {
     return run;
   }
 
+  /** Caller cancelled: report it, keep the source, do not fall back. */
+  private aborted(f: ShoeFailure): { ok: false; error: ShoeError } {
+    this.lastFail = f;
+    return { ok: false, error: f.error };
+  }
+
   private noteFailure(f: ShoeFailure): void {
     this.lastFail = f;
     this.lastErr = f.error;
@@ -98,13 +104,13 @@ export class FallbackShoe implements ShoeProvider {
         this.lastFail = undefined;
         return r;
       }
-      if (r.error.detail === 'aborted') return { ok: false, error: r.error.error };
+      if (r.error.detail === 'aborted') return this.aborted(r.error);
 
       // Rules 3 and 6: expired deck or exhausted: one new API shoe, one retry of the draw.
       if (r.error.detail === 'expired-deck' || r.error.detail === 'exhausted') {
         const fresh = await api.reshuffleDetailed();
         if (!fresh.ok) {
-          if (fresh.error.detail === 'aborted') return { ok: false, error: fresh.error.error };
+          if (fresh.error.detail === 'aborted') return this.aborted(fresh.error);
           r = fresh;
         } else {
           r = await api.drawDetailed(count);
@@ -113,7 +119,7 @@ export class FallbackShoe implements ShoeProvider {
             this.lastFail = undefined;
             return r;
           }
-          if (r.error.detail === 'aborted') return { ok: false, error: r.error.error };
+          if (r.error.detail === 'aborted') return this.aborted(r.error);
         }
       }
       // Rule 4: retries spent.
@@ -130,7 +136,7 @@ export class FallbackShoe implements ShoeProvider {
           this.lastFail = undefined;
           return { ok: true, value: this.status() };
         }
-        if (r.error.detail === 'aborted') return { ok: false, error: r.error.error };
+        if (r.error.detail === 'aborted') return this.aborted(r.error);
         this.switchToLocal(r.error);
         return { ok: true, value: this.status() };
       }

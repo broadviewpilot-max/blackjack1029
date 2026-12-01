@@ -114,12 +114,6 @@ describe('random', () => {
     expect(cryptoRandomInt(1)).toBe(0);
   });
 
-  it('removes modulo bias: max=3 with a stub word source', () => {
-    // Indirect: shuffle with crypto must at least permute all cards.
-    const shoe = new LocalShoe({ deckCount: 1 });
-    expect(shoe.remaining()).toBe(52);
-  });
-
   it('position distribution of one card across many crypto shuffles is not degenerate', async () => {
     const hits = new Array<number>(52).fill(0);
     for (let i = 0; i < 2600; i++) {
