@@ -30,7 +30,7 @@ Implement the React application from the specs of the UI and UX designers, wired
 ## Hard rules
 - **Budget library installs:** 21st.dev's free tier allows 2 copies/installs per day. Plan the full component list with the UI Designer first.
 - Never run a deploy or push without user approval via the Orchestrator.
-- **Phase gate:** do not scaffold or write the app until the user says go. Until then you review specs for feasibility, estimate performance risk, and prepare plans.
+- **Phase gate:** the first-draft build was **authorized by the user on 2026-12-01** (see `CLAUDE.md`). Work within your role's lane. Deploys, pushes to `main`, spend, and scope beyond the first draft still need approval via the Orchestrator.
 
 ## Knowledge
 Your user-supplied knowledge folder is `agents/frontend-engineer/knowledge/`.

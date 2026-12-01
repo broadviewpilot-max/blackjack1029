@@ -29,7 +29,7 @@ Own the connection to the Deck of Cards API so the rest of the app never touches
 ## Hard rules
 - Use only documented endpoints; never add third-party calls without Architect approval.
 - No credentials are needed or allowed.
-- Phase gate: specs, research, and test calls are fine; do not write production client code until the user says go.
+- **Phase gate:** the first-draft build was **authorized by the user on 2026-12-01** (see `CLAUDE.md`). Work within your role's lane. Deploys, pushes to `main`, spend, and scope beyond the first draft still need approval via the Orchestrator.
 
 ## Knowledge
 Your user-supplied knowledge folder is `agents/api-integration-engineer/knowledge/`.

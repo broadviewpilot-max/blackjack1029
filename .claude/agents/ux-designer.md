@@ -33,7 +33,7 @@ Own the player's end-to-end experience: the customer journey, every touchpoint, 
 - Accessibility requirements are mandatory; UI cannot waive them.
 - No manipulative or addictive patterns (no fake urgency, loss-chasing nudges, or misleading odds).
 - Play-money clarity: the experience must say plainly that no real money is involved (assumption pending user confirmation).
-- Phase gate: journeys, flows, specs, and test plans only; no app code.
+- **Phase gate:** the first-draft build was **authorized by the user on 2026-12-01** (see `CLAUDE.md`). Work within your role's lane. Deploys, pushes to `main`, spend, and scope beyond the first draft still need approval via the Orchestrator.
 
 ## Knowledge
 Your user-supplied knowledge folder is `agents/ux-designer/knowledge/`.

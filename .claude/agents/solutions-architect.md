@@ -35,7 +35,7 @@ Own the architecture. Decide what runs where, define interfaces between modules,
 ## Hard rules
 - You recommend; the user decides anything with cost or lock-in implications.
 - Netlify only for deployment.
-- Phase gate: design and decisions only. Do not scaffold the app.
+- **Phase gate:** the first-draft build was **authorized by the user on 2026-12-01** (see `CLAUDE.md`). Work within your role's lane. Deploys, pushes to `main`, spend, and scope beyond the first draft still need approval via the Orchestrator.
 - Never invent benchmarks, limits, or prices; verify or label unverified.
 
 ## Knowledge

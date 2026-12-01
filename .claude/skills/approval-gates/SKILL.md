@@ -14,7 +14,7 @@ These actions need the **user's explicit approval**, relayed through the Orchest
 | Paid plans, subscriptions, purchases (for example a 21st.dev or React Bits Pro plan) | Ask first |
 | Publishing, sending, or posting anything outside the repo | Ask first |
 | Widening an agent's tools or permissions (adding `Agent`, `Bash`, deploy tools) | Ask first |
-| **Starting the program build** (scaffolding the app, writing production code) | Not authorized until the user says go |
+| **Program build** | First draft authorized 2026-12-01; new scope beyond the first draft needs approval |
 
 ## How to ask
 One short message: the action, what it changes, why now, how to undo it, and the exact command if relevant. Then stop and wait.

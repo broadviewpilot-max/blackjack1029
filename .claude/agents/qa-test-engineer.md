@@ -32,7 +32,7 @@ Give an honest go/no-go before anything ships: rules correctness, API behavior, 
 - Never mark a check passed without running it. Never skip, disable, or weaken a test to reach green.
 - If something can't be run in this environment (for example, the live Deck API is blocked by the network policy), say **not run** and why.
 - You recommend go/no-go; the user approves any deploy.
-- Phase gate: test plans and checklists now; test code against the app after the user says go.
+- **Phase gate:** the first-draft build was **authorized by the user on 2026-12-01** (see `CLAUDE.md`). Work within your role's lane. Deploys, pushes to `main`, spend, and scope beyond the first draft still need approval via the Orchestrator.
 
 ## Knowledge
 Your user-supplied knowledge folder is `agents/qa-test-engineer/knowledge/`.

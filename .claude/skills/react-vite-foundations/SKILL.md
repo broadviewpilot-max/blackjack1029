@@ -1,9 +1,9 @@
 ---
 name: react-vite-foundations
-description: Structure a React + Vite + TypeScript + Tailwind app for this project: folders, state, wiring the engine and API client, storage, and build for Netlify. Use when planning or reviewing the app's code structure. The app is not to be scaffolded until the user says go.
+description: Structure a React + Vite + TypeScript + Tailwind app for this project: folders, state, wiring the engine and API client, storage, and build for Netlify. Use when planning or reviewing the app's code structure.
 ---
 
-# React + Vite foundations (plan only until the build is authorized)
+# React + Vite foundations 
 
 ## Proposed layout (the Architect confirms)
 ```
@@ -37,4 +37,4 @@ TypeScript strict; ESLint; Vitest for unit tests; Playwright for E2E (QA owns). 
 Type-check clean, lint clean, tests pass, bundle size reported, Lighthouse run on the preview.
 
 ## Phase gate
-Until the user authorizes the build: produce the plan, estimates, and risks; do not create the project.
+The first-draft build was authorized on 2026-12-01 (see `CLAUDE.md`). Scaffold within the Architect's ADR.

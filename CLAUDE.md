@@ -2,8 +2,8 @@
 
 This repository is worked on by a team of 10 Claude Code agents defined in `.claude/agents/`. Specs live in `agents/<agent>/spec.md`; each agent's user-supplied knowledge lives in `agents/<agent>/knowledge/`.
 
-## Phase gate (important)
-**The program build is NOT yet authorized.** Agents may plan, research, write specs and docs, review, and answer questions. They must **not scaffold the app or write production code** until the user says go and the Orchestrator relays it.
+## Phase gate
+**The first-draft build is AUTHORIZED (user, 2026-12-01).** The team builds the first draft of the app. The user also authorized, **for this first draft only**: pushing it to `main` and deploying it to Netlify. Any later push, deploy, spend, or scope beyond the first draft needs fresh approval.
 
 ## Fixed constraints
 - **Deployment: Netlify only.** No other host.

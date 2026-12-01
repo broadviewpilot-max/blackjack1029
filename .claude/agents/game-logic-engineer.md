@@ -31,7 +31,7 @@ Implement blackjack correctly as pure, testable logic with no UI and no network 
 - No network calls, no UI, no storage inside the engine.
 - Money-like values use integers (chips/cents), never floating point.
 - Play money only; no real-money handling.
-- Phase gate: design the engine, write rule specs and test tables; do not write production code until the user says go.
+- **Phase gate:** the first-draft build was **authorized by the user on 2026-12-01** (see `CLAUDE.md`). Work within your role's lane. Deploys, pushes to `main`, spend, and scope beyond the first draft still need approval via the Orchestrator.
 
 ## Knowledge
 Your user-supplied knowledge folder is `agents/game-logic-engineer/knowledge/`.

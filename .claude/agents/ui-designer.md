@@ -32,7 +32,7 @@ Own the visual design: an Apple-inspired glassmorphic look for a blackjack table
 - Legibility and contrast beat decoration (WCAG AA targets; skill: glass-css-and-fallbacks).
 - Check each component's license; React Bits is MIT + Commons Clause; 21st.dev per-component licenses are unverified.
 - No real-money casino imagery or wording implying wagering with real funds.
-- Phase gate: specs, tokens, mockups, and shortlists are fine; the Frontend Engineer builds after the user says go.
+- **Phase gate:** the first-draft build was **authorized by the user on 2026-12-01** (see `CLAUDE.md`). Work within your role's lane. Deploys, pushes to `main`, spend, and scope beyond the first draft still need approval via the Orchestrator.
 
 ## Knowledge
 Your user-supplied knowledge folder is `agents/ui-designer/knowledge/`.

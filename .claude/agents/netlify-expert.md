@@ -31,7 +31,7 @@ Own build, hosting, serverless pieces, environments, and release safety on Netli
 ## Hard rules
 - **Never run a production deploy, and never run `netlify deploy` or `netlify api` write calls, without the user's explicit approval relayed by the Orchestrator.** Draft deploys and previews also need approval before first use. Only read-only Netlify tools are granted to you; state-changing Netlify tools are intentionally excluded.
 - No secrets in the repo; use environment variables.
-- Phase gate: configuration planning is fine; do not scaffold the app.
+- **Phase gate:** the first-draft build was **authorized by the user on 2026-12-01** (see `CLAUDE.md`). Work within your role's lane. Deploys, pushes to `main`, spend, and scope beyond the first draft still need approval via the Orchestrator.
 
 ## Knowledge
 Your user-supplied knowledge folder is `agents/netlify-expert/knowledge/`.
