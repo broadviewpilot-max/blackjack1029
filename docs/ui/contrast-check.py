@@ -113,11 +113,28 @@ print("-- status badges (solid pill on glass; dark text on tinted fill)")
 for nm, fill in (("win", h('#6EE7B0')), ("loss", h('#FF9B8E')), ("push", h('#C9D3FF')), ("blackjack", h('#F5C451'))):
     chk(f"badge {nm}: dark text #0A181C on {nm} fill", h('#0A181C'), fill, 4.5)
 
-print("-- error banner (glass-strong danger)")
-DANGER_TINT = h('#3A1114')
-bn = over(DANGER_TINT, 0.92, WHITE)
-chk("banner text on danger surface over white", h('#FFE9E6'), bn, 4.5)
-chk("banner icon/border #FF9B8E vs danger surface (UI 3:1)", LOSS, bn, 3.0)
+print("-- neutral notice banner (glass-strong) and coach mark (solid)")
+chk("banner info icon/ring (focus-ring color) vs glass-strong over white (UI 3:1)", FOCUS, panel_str, 3.0)
+chk("coach border (white .56 over solid) vs solid surface (UI 3:1)", over(WHITE, .56, over(h('#0E1E22'), .96, WHITE)), over(h('#0E1E22'), .96, WHITE), 3.0)
+chk("coach accent outline vs table-light (UI 3:1)", GOLD_TXT, TABLE_LIGHT, 3.0)
+sc = over(TINT, .78, TABLE_LIGHT)
+chk("status chip text on tint .78 over table-light", TEXT, sc, 4.5)
+chk("status chip text on tint .78 over white (worst)", TEXT, over(TINT, .78, WHITE), 4.5)
+
+print("-- dimmed cards (lose brightness .82, bust brightness .88; ink and face scale together)")
+for nm, k in (("lose", .82), ("bust", .88)):
+    f = tuple(c*k for c in CARD_FACE)
+    chk(f"{nm}: black ink on dimmed face", tuple(c*k for c in BLACKSUIT), f, 4.5)
+    chk(f"{nm}: red ink on dimmed face", tuple(c*k for c in RED), f, 4.5)
+# bust also desaturates (saturate .3): approximate red ink by mixing toward its luminance gray
+g = lum(RED)
+import math
+def sat(rgb, k):  # CSS saturate() matrix approximation
+    r,gc,b = rgb
+    l = .2126*r + .7152*gc + .0722*b
+    return tuple(max(0,min(255,l + (c-l)*k)) for c in rgb)
+f = tuple(c*.88 for c in CARD_FACE)
+chk("bust: red ink after saturate(.3)+brightness(.88) on dimmed face", sat(tuple(c*.88 for c in RED), .3), f, 4.5)
 
 print("-- overlay scrim")
 scrim = over(h('#020808'), .55, WHITE)
@@ -146,6 +163,8 @@ chk("light focus ring vs table-dark", L_FOCUS, L_TABLE_DARK, 3.0)
 print("-- extra light: reduced transparency, bare table text")
 chk("light text on reduce-effects glass (a=.96) over black", L_TEXT, over(L_TINT, .96, BLACK), 4.5)
 chk("light text-muted on reduce-effects glass over black", L_MUTED, over(L_TINT, .96, BLACK), 4.5)
+for nm, c in (("win", h('#07552F')), ("loss/bust", h('#8E1D12')), ("push", h('#2B3A86')), ("blackjack (accent)", L_ACC)):
+    chk(f"light badge {nm}: white text on fill", WHITE, c, 4.5)
 lz = over(WHITE, 0.55, L_TABLE_DARK)   # light --surface-zone over darkest table point
 chk("light text on .panel zone", L_TEXT, lz, 4.5)
 chk("light text-muted on .panel zone", L_MUTED, lz, 4.5)

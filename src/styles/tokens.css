@@ -68,9 +68,6 @@
   --focus-width: 3px;
   --focus-offset: 2px;
 
-  --danger-surface: rgb(58 17 20 / 0.92);
-  --danger-text: #ffe9e6;
-
   /* ---- Cards ------------------------------------------------------ */
   --card-face: #fcfbf7;
   --card-edge: #f4f4f0;
@@ -114,17 +111,24 @@
   --tap-min: 48px;                   /* minimum touch target */
 
   /* ---- Motion ------------------------------------------------------ */
-  --dur-instant: 80ms;
+  /* Aligned with docs/ux/microinteractions.md (planning targets) */
+  --dur-instant: 80ms;               /* press feedback */
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-slow: 380ms;
-  --dur-deal: 340ms;                 /* one card, shoe to seat */
-  --dur-flip: 360ms;
-  --dur-fade: 150ms;                 /* stays > 0 in reduced motion */
-  --deal-stagger: 110ms;             /* delay between dealt cards */
+  --dur-deal: 280ms;                 /* card-flight: shoe to seat */
+  --dur-flip: 400ms;                 /* hole-card reveal */
+  --dur-chip: 200ms;                 /* chip-fly / land */
+  --dur-result: 200ms;               /* result-in */
+  --dur-notice: 250ms;               /* notice-in, sheets */
+  --dur-blackjack: 600ms;            /* once */
+  --dur-shuffle: 900ms;              /* once */
+  --dur-fade: 150ms;                 /* crossfade; 100ms in reduced */
+  --deal-stagger: 140ms;             /* delay between dealt cards */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --press-scale: 0.97;
   --move-distance: 1;                /* multiplier; 0 in reduced motion */
@@ -168,6 +172,10 @@
 }
 @media (min-width: 1024px) {
   :root { --card-w: 96px; --shoe-dx: 380px; --shoe-dy: -230px; }
+}
+/* Short desktop viewports (e.g. 1280x720): keep the table on one screen */
+@media (min-width: 1024px) and (max-height: 800px) {
+  :root { --card-w: 84px; --shoe-dy: -200px; }
 }
 
 /* ---- shadcn-style aliases (only used if a shadcn component is ever added;
@@ -223,12 +231,11 @@
   --text-muted: #3f524d;
   --text-disabled: #6a7a75;
   --accent: #6b4100;                 /* dark amber, text-safe on light glass */
+  --text-on-badge: #ffffff;          /* badges fill with the DARK state colors here */
   --win: #07552f;
   --loss: #8e1d12;
   --push: #2b3a86;
   --focus-ring: #084a8c;
-  --danger-surface: rgb(255 233 230 / 0.96);
-  --danger-text: #5c1008;
 
   --shadow-1: 0 2px 8px rgb(14 31 27 / 0.12);
   --shadow-2: 0 8px 28px rgb(14 31 27 / 0.16);
@@ -270,6 +277,27 @@
 }
 
 /* =====================================================================
+   FAST MODE (setting): every duration and stagger x0.5.
+   Hold-to-confirm duration is JS-controlled and is NOT shortened.
+   Reduced (below) wins over Fast because it is declared later with
+   equal-or-higher specificity.
+   ===================================================================== */
+:root[data-fast="true"] {
+  --dur-instant: 80ms;
+  --dur-fast: 60ms;
+  --dur-base: 110ms;
+  --dur-slow: 190ms;
+  --dur-deal: 140ms;
+  --dur-flip: 200ms;
+  --dur-chip: 100ms;
+  --dur-result: 100ms;
+  --dur-notice: 125ms;
+  --dur-blackjack: 300ms;
+  --dur-shuffle: 450ms;
+  --deal-stagger: 70ms;
+}
+
+/* =====================================================================
    REDUCED MOTION: moves become fades. Durations for movement go to ~0,
    --dur-fade stays so crossfades still communicate change.
    ===================================================================== */
@@ -280,19 +308,32 @@
   --dur-slow: 1ms;
   --dur-deal: 1ms;
   --dur-flip: 1ms;
-  --deal-stagger: 60ms;              /* keep order readable via fades */
+  --dur-chip: 1ms;
+  --dur-result: 1ms;
+  --dur-notice: 1ms;
+  --dur-blackjack: 1ms;
+  --dur-shuffle: 1ms;
+  --dur-fade: 100ms;                 /* crossfade only, <= 100ms */
+  --deal-stagger: 0ms;               /* all cards fade in together */
   --press-scale: 1;
   --move-distance: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  :root[data-fast="true"] {
     --dur-instant: 1ms;
     --dur-fast: 1ms;
     --dur-base: 1ms;
     --dur-slow: 1ms;
     --dur-deal: 1ms;
     --dur-flip: 1ms;
-    --deal-stagger: 60ms;
+      --dur-chip: 1ms;
+      --dur-result: 1ms;
+      --dur-notice: 1ms;
+      --dur-blackjack: 1ms;
+      --dur-shuffle: 1ms;
+      --dur-fade: 100ms;                 /* crossfade only, <= 100ms */
+      --deal-stagger: 0ms;               /* all cards fade in together */
     --press-scale: 1;
     --move-distance: 0;
   }

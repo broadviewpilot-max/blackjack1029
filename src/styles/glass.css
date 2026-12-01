@@ -3,7 +3,8 @@
    Requires tokens.css. Pure CSS.
 
    BLUR BUDGET (per screen): at most 4 blurred layers visible at once:
-     1 action bar + 1 status bar + 1 overlay/modal (or coach mark) + 1 banner.
+     1 action bar + 1 status bar + 1 overlay/modal + 1 banner.
+   (The coach mark is a SOLID popover: no blur.)
    Zones (dealer/player/bet) use .panel = NO blur. Controls inside a glass
    bar (.glass-button) never blur on their own. Never animate blur radius.
    Layout rule: .glass (alpha .58) must not sit over cards; use
@@ -252,7 +253,7 @@
     box-shadow: inset 0 0 0 2px var(--chip-rim), inset 0 2px 3px rgb(255 255 255 / 0.35), 0 8px 14px rgb(0 0 0 / 0.40);
   }
 }
-.chip:not(.chip--static):active:not(:disabled) { transform: scale(0.94); transition-duration: var(--dur-instant); }
+.chip:not(.chip--static):active:not(:disabled) { transform: scale(calc(1 - 0.06 * var(--move-distance))); transition-duration: var(--dur-instant); }
 .chip:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
 .chip:disabled,
 .chip[aria-disabled="true"] {
@@ -263,7 +264,7 @@
 .chip--static { cursor: default; }
 
 /* Landing bounce when a chip joins the bet stack (transform only) */
-.chip[data-anim="land"] { animation: chip-land var(--dur-base) var(--ease-spring) both; }
+.chip[data-anim="land"] { animation: chip-land var(--dur-chip) var(--ease-spring) both; }
 @keyframes chip-land {
   from { transform: translateY(calc(-18px * var(--move-distance))) scale(1.08); opacity: 0.6; }
   to   { transform: none; opacity: 1; }
@@ -294,12 +295,21 @@
 .badge--push      { background: var(--push); }
 .badge--blackjack { background: var(--accent); }
 .badge--bust      { background: var(--loss); }
-/* Icon glyphs are drawn as CSS shapes so they never depend on emoji fonts */
-.badge--win::before       { content: "+"; font-weight: var(--weight-bold); }
-.badge--lose::before,
-.badge--bust::before      { content: "\2212"; font-weight: var(--weight-bold); } /* minus sign */
-.badge--push::before      { content: "="; }
-.badge--blackjack::before { content: "21"; }
+/* Icons are inline-SVG masks (no emoji-font risk), painted with currentColor.
+   UX spec icons: win=check, lose=cross, push=equals, bust=stop, blackjack=star. */
+.badge::before {
+  content: "";
+  width: 14px; height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.badge--win       { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6.5' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.badge--lose      { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.badge--push      { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9h14M5 15h14' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.badge--bust      { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M8.2 2.5h7.6l5.7 5.7v7.6l-5.7 5.7H8.2L2.5 15.8V8.2zM7 10.8h10v2.4H7z'/%3E%3C/svg%3E"); }
+.badge--blackjack { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6.3 6.8.7-5.1 4.6 1.5 6.7L12 17.3l-6.1 3.5 1.5-6.7L2.3 9.5l6.8-.7z' fill='black'/%3E%3C/svg%3E"); }
+
 /* Total chip next to a hand: glass pill, tabular numerals */
 .total {
   display: inline-grid;
@@ -316,48 +326,79 @@
 }
 .total[data-soft="true"]::after { content: "soft"; margin-left: 6px; font: var(--weight-medium) var(--text-xs) / 1 var(--font-ui); color: var(--text-muted); }
 
-/* ---------- Error / info banner ------------------------------------ */
+/* ---------- Notice banner (API fallback etc.) ----------------------------
+   NEUTRAL informational style per UX MI-17: no red, no alarm. Info icon + text.
+   Uses glass-strong surface (counts as one blur layer). */
 .banner {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  color: var(--danger-text);
-  background: var(--danger-surface);
-  border: 1px solid var(--loss);
+  color: var(--text);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-2);
+  animation: notice-in var(--dur-notice) var(--ease-out) both;
 }
 .banner__icon {
   flex: none;
   width: 22px; height: 22px;
   border-radius: 50%;
-  border: 2px solid currentColor;
+  border: 2px solid var(--focus-ring);
+  color: var(--focus-ring);
   display: grid; place-items: center;
   font: var(--weight-bold) var(--text-sm) / 1 var(--font-ui);
+  font-style: normal;
 }
-.banner__icon::before { content: "!"; }
+.banner__icon::before { content: "i"; }
 .banner__action { margin-left: auto; }
+@keyframes notice-in { from { opacity: 0; transform: translateY(calc(8px * var(--move-distance))); } to { opacity: 1; transform: none; } }
 
-/* ---------- Coach mark (first run) -------------------------------------
-   A glass-strong bubble + a ring around the target (outline, no blur). */
+/* Small neutral status chip, e.g. "Local deck" near the bankroll (no blur) */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font: var(--weight-medium) var(--text-sm) / 1 var(--font-ui);
+  color: var(--text);
+  background: rgb(var(--glass-tint-rgb) / 0.78);
+  border: 1px solid var(--glass-border-control);
+}
+/* Visible reason text under disabled controls (not tooltip-only) */
+.helper { font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-ui); color: var(--text-muted); margin: 0; }
+
+/* ---------- Coach mark (first run) ---------------------------------------
+   Non-modal popover. Solid surface (NO blur: saves a blur layer and keeps it
+   legible over anything). The target control gets a STATIC accent outline.
+   Never covers its anchor; at 320px dock above the action bar. */
 .coach {
+  position: absolute;
   max-width: 320px;
   padding: var(--space-4);
+  color: var(--text);
+  background: var(--surface-solid);
+  border: 1px solid var(--glass-border-control);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
   z-index: var(--z-coach);
+  animation: fade-in var(--dur-notice) var(--ease-standard) both;
 }
+.coach::before {                           /* arrow, points at the anchor */
+  content: "";
+  position: absolute;
+  left: var(--arrow-x, 32px);
+  width: 14px; height: 14px;
+  background: var(--surface-solid);
+  transform: rotate(45deg);
+}
+.coach[data-placement="above"]::before { bottom: -8px; border-right: 1px solid var(--glass-border-control); border-bottom: 1px solid var(--glass-border-control); }
+.coach[data-placement="below"]::before { top: -8px;    border-left: 1px solid var(--glass-border-control);  border-top: 1px solid var(--glass-border-control); }
+.coach__step  { font: var(--weight-medium) var(--text-xs) / 1 var(--font-ui); color: var(--text-muted); margin: 0 0 var(--space-1); }
 .coach__title { font: var(--weight-semibold) var(--text-md) / var(--leading-tight) var(--font-ui); margin: 0 0 var(--space-1); }
 .coach__body  { font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-ui); color: var(--text-muted); margin: 0 0 var(--space-3); }
-.coach__target-ring {
-  position: absolute;
-  pointer-events: none;
-  border-radius: var(--radius-md);
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-  animation: coach-pulse 1600ms var(--ease-standard) infinite;   /* opacity only */
-}
-@keyframes coach-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.coach__actions { display: flex; gap: var(--space-2); justify-content: flex-end; }
+.coach-target { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--radius-md); }   /* add to the anchored control */
 
 /* ---------- Modal sheet (rules / settings) ---------------------------- */
 .sheet {
@@ -369,7 +410,7 @@
   padding: var(--space-5);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   overscroll-behavior: contain;
-  animation: sheet-in var(--dur-slow) var(--ease-out) both;
+  animation: sheet-in var(--dur-notice) var(--ease-out) both;
 }
 @media (min-width: 640px) {
   .sheet {
@@ -378,7 +419,7 @@
     max-height: 80dvh;
     border-radius: var(--radius-lg);
     transform: translate(-50%, -50%);
-    animation: sheet-in-center var(--dur-slow) var(--ease-out) both;
+    animation: sheet-in-center var(--dur-notice) var(--ease-out) both;
   }
 }
 @keyframes sheet-in { from { transform: translateY(calc(24px * var(--move-distance))); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -387,9 +428,7 @@
   to   { transform: translate(-50%, -50%); opacity: 1; }
 }
 
-/* ---------- Skeleton / shoe pulse (loading, calm) ---------------------- */
-.pulse { animation: pulse 1800ms var(--ease-standard) infinite; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+/* No looping animations anywhere (UX rule): every animation plays once. */
 
 /* =====================================================================
    FALLBACKS
@@ -399,7 +438,6 @@
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .glass,
   .glass-strong,
-  .coach,
   .sheet {
     background: var(--surface-solid);
     box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-2);
@@ -426,18 +464,19 @@
 }
 :root[data-reduce-effects="true"] .glass-button,
 :root[data-reduce-effects="true"] .chip { transition-property: background-color, opacity; }
-:root[data-reduce-effects="true"] .coach__target-ring,
-:root[data-reduce-effects="true"] .pulse { animation: none; }
 
 /* 4) Reduced motion: state changes are instant or fades */
 @media (prefers-reduced-motion: reduce) {
   .glass-button,
   .chip { transition-property: background-color, opacity; }
-  .coach__target-ring,
-  .pulse { animation: none; }
+  .glass-button__hold { display: none; }   /* UX: no animated hold fill when reduced; label text shows progress */
+  .banner, .coach { animation-name: fade-in; animation-duration: var(--dur-fade); }
   .sheet { animation-name: sheet-fade; animation-duration: var(--dur-fade); }
   .chip[data-anim="land"] { animation-name: fade-in; animation-duration: var(--dur-fade); }
 }
+:root[data-reduce-effects="true"] .glass-button__hold { display: none; }
+:root[data-reduce-effects="true"] .banner,
+:root[data-reduce-effects="true"] .coach { animation-name: fade-in; animation-duration: var(--dur-fade); }
 :root[data-reduce-effects="true"] .sheet { animation-name: sheet-fade; animation-duration: var(--dur-fade); }
 :root[data-reduce-effects="true"] .chip[data-anim="land"] { animation-name: fade-in; animation-duration: var(--dur-fade); }
 @keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -447,7 +486,7 @@
 
 /* Forced colors (Windows high contrast): restore real borders and focus */
 @media (forced-colors: active) {
-  .glass, .glass-strong, .panel, .banner, .coach { border: 1px solid CanvasText; background: Canvas; }
+  .glass, .glass-strong, .panel, .banner, .coach, .status-chip { border: 1px solid CanvasText; background: Canvas; }
   .glass-button, .chip, .glass-switch { border: 1px solid ButtonText; }
   .glass-button:focus-visible, .chip:focus-visible { outline-color: Highlight; }
 }
