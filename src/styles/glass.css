@@ -1,0 +1,453 @@
+/* =====================================================================
+   glass.css  -  reusable glass surfaces and controls
+   Requires tokens.css. Pure CSS.
+
+   BLUR BUDGET (per screen): at most 4 blurred layers visible at once:
+     1 action bar + 1 status bar + 1 overlay/modal (or coach mark) + 1 banner.
+   Zones (dealer/player/bet) use .panel = NO blur. Controls inside a glass
+   bar (.glass-button) never blur on their own. Never animate blur radius.
+   Layout rule: .glass (alpha .58) must not sit over cards; use
+   .glass-strong (alpha .80) anywhere a card or chip could be behind it.
+   ===================================================================== */
+
+/* ---------- Surfaces ------------------------------------------------ */
+.glass,
+.glass-strong {
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  -webkit-backdrop-filter: var(--glass-filter-md);
+  backdrop-filter: var(--glass-filter-md);
+  background:
+    linear-gradient(180deg, var(--glass-sheen), transparent 45%),
+    var(--surface-glass);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),  /* specular top edge */
+    var(--shadow-2);
+}
+.glass-strong {
+  -webkit-backdrop-filter: var(--glass-filter-lg);
+  backdrop-filter: var(--glass-filter-lg);
+  background:
+    linear-gradient(180deg, var(--glass-sheen), transparent 45%),
+    var(--surface-glass-strong);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-3);
+}
+
+/* Zone container: content layer, standard material, no blur (Apple HIG:
+   keep glass out of the content layer). Safe for bright text only. */
+.panel {
+  color: var(--text);
+  background: var(--surface-zone);
+  border: 1px solid var(--surface-zone-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+.panel--dashed { border-style: dashed; }          /* empty bet circle etc. */
+
+/* Overlay scrim behind modals (no blur: the modal itself blurs) */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--scrim);
+  opacity: 1;
+  transition: opacity var(--dur-fade) var(--ease-standard);
+}
+.scrim[data-state="closed"] { opacity: 0; pointer-events: none; }
+
+/* ---------- Glass button ------------------------------------------- */
+.glass-button {
+  --_fill: var(--glass-fill-rest);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 0 var(--space-5);
+  font: var(--weight-semibold) var(--text-md) / 1 var(--font-ui);
+  letter-spacing: 0.01em;
+  color: var(--text);
+  background: var(--_fill);
+  border: 1px solid var(--glass-border-control);   /* >= 3:1 boundary */
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-1);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transform: translateZ(0);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard);
+}
+@media (hover: hover) {
+  .glass-button:hover:not(:disabled):not([aria-disabled="true"]) {
+    --_fill: var(--glass-fill-hover);
+    transform: translateY(calc(-1px * var(--move-distance)));
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-2);
+  }
+}
+.glass-button:active:not(:disabled):not([aria-disabled="true"]) {
+  --_fill: var(--glass-fill-pressed);
+  transform: scale(var(--press-scale));
+  box-shadow: inset 0 1px 0 transparent, var(--shadow-1);   /* highlight dims */
+  transition-duration: var(--dur-instant);
+}
+.glass-button:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.glass-button:disabled,
+.glass-button[aria-disabled="true"] {
+  color: var(--text-disabled);
+  border-style: dashed;                  /* shape cue, not only dimming */
+  border-color: var(--glass-border);
+  box-shadow: none;
+  cursor: not-allowed;
+  --_fill: rgb(255 255 255 / 0.04);
+}
+.glass-button[aria-pressed="true"],
+.glass-button[aria-checked="true"] {
+  --_fill: var(--glass-fill-hover);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), var(--shadow-1);
+}
+
+/* Primary (solid gold). Only ever placed inside a glass bar or overlay:
+   gold vs bare table is 2.5:1, vs panel 5.5:1. */
+.glass-button--primary {
+  --_fill: transparent;
+  color: var(--text-on-accent);
+  background: linear-gradient(180deg, var(--accent-top), var(--accent-bottom));
+  border-color: rgb(255 255 255 / 0.55);
+}
+@media (hover: hover) {
+  .glass-button--primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: linear-gradient(180deg, var(--accent-hover), var(--accent-top));
+  }
+}
+.glass-button--primary:active:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--accent-pressed);
+}
+.glass-button--primary:disabled,
+.glass-button--primary[aria-disabled="true"] {
+  background: rgb(255 255 255 / 0.04);
+  color: var(--text-disabled);
+}
+
+.glass-button--icon { padding: 0; width: var(--tap-min); }
+.glass-button--sm { min-height: 40px; padding: 0 var(--space-4); font-size: var(--text-sm); }
+.glass-button--block { width: 100%; }
+
+/* Keycap hint (desktop only; hidden on touch via media query) */
+.glass-button__key {
+  font: var(--weight-medium) var(--text-xs) / 1 var(--font-ui);
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  background: rgb(255 255 255 / 0.10);
+  border: 1px solid var(--glass-border);
+}
+.glass-button--primary .glass-button__key { color: var(--text-on-accent); background: rgb(0 0 0 / 0.12); border-color: rgb(0 0 0 / 0.25); }
+@media (hover: none), (max-width: 639px) { .glass-button__key { display: none; } }
+
+/* ---------- Hold-to-confirm progress (optional, for Double/Split) --------
+   Theo drives --hold (0..1) from JS; transform only, no layout. */
+.glass-button__hold {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.20);
+  transform-origin: left center;
+  transform: scaleX(var(--hold, 0));
+  pointer-events: none;
+}
+
+/* ---------- Switch (settings overlay) ------------------------------- */
+.glass-switch {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border-control);
+  background: var(--glass-fill-rest);
+  cursor: pointer;
+  transition: background-color var(--dur-base) var(--ease-standard);
+}
+.glass-switch::after {                    /* knob */
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+.glass-switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.glass-switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--text-on-accent); }
+.glass-switch:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+/* The on/off state is ALSO shown as text beside the switch ("On"/"Off"). */
+
+/* ---------- Chip ------------------------------------------------------
+   <button class="chip chip--50"><span class="chip__face">50</span></button>
+   Static bet stack: <span class="chip chip--50 chip--static">...</span> */
+.chip {
+  --_body: var(--chip-10);
+  --_size: 64px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--_size);
+  height: var(--_size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  font: var(--weight-bold) var(--text-md) / 1 var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  background:
+    radial-gradient(circle at 50% 50%, var(--_body) 0 52%, transparent 53%),
+    repeating-conic-gradient(var(--chip-rim) 0 14deg, var(--_body) 14deg 45deg);
+  box-shadow:
+    inset 0 0 0 2px var(--chip-rim),              /* rim: 3:1 edge vs felt */
+    inset 0 2px 3px rgb(255 255 255 / 0.35),
+    0 3px 6px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard);
+}
+.chip__face {
+  display: grid;
+  place-items: center;
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  background: var(--_body);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+.chip--10  { --_body: var(--chip-10); }
+.chip--50  { --_body: var(--chip-50); }
+.chip--100 { --_body: var(--chip-100); }
+.chip--500 { --_body: var(--chip-500); }
+.chip--sm  { --_size: 52px; font-size: var(--text-sm); }   /* mobile tray */
+@media (min-width: 640px) { .chip { --_size: 68px; } .chip--sm { --_size: 52px; } }
+
+@media (hover: hover) {
+  .chip:not(.chip--static):hover:not(:disabled) {
+    transform: translateY(calc(-3px * var(--move-distance)));
+    box-shadow: inset 0 0 0 2px var(--chip-rim), inset 0 2px 3px rgb(255 255 255 / 0.35), 0 8px 14px rgb(0 0 0 / 0.40);
+  }
+}
+.chip:not(.chip--static):active:not(:disabled) { transform: scale(0.94); transition-duration: var(--dur-instant); }
+.chip:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.chip:disabled,
+.chip[aria-disabled="true"] {
+  opacity: 0.45;                          /* label stays; "can't afford" also announced by UX copy */
+  cursor: not-allowed;
+  box-shadow: inset 0 0 0 2px var(--chip-rim);
+}
+.chip--static { cursor: default; }
+
+/* Landing bounce when a chip joins the bet stack (transform only) */
+.chip[data-anim="land"] { animation: chip-land var(--dur-base) var(--ease-spring) both; }
+@keyframes chip-land {
+  from { transform: translateY(calc(-18px * var(--move-distance))) scale(1.08); opacity: 0.6; }
+  to   { transform: none; opacity: 1; }
+}
+
+/* Stacked chips in the bet area: grid overlap; Theo sets --i (0,1,2...) inline.
+   Uses the individual `translate` property so it never fights animations
+   that set `transform`. Each chip sits 6px higher than the one below. */
+.chip-stack { display: inline-grid; }
+.chip-stack > .chip { grid-area: 1 / 1; translate: 0 calc(var(--i, 0) * -6px); }
+
+/* ---------- Badges (result / blackjack / bust / total) ----------------
+   Solid fill + dark text + ALWAYS a text label (and icon via ::before). */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font: var(--weight-bold) var(--text-sm) / 1 var(--font-ui);
+  color: var(--text-on-badge);
+  background: var(--text);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), var(--shadow-1);
+}
+.badge--win       { background: var(--win); }
+.badge--lose      { background: var(--loss); }
+.badge--push      { background: var(--push); }
+.badge--blackjack { background: var(--accent); }
+.badge--bust      { background: var(--loss); }
+/* Icon glyphs are drawn as CSS shapes so they never depend on emoji fonts */
+.badge--win::before       { content: "+"; font-weight: var(--weight-bold); }
+.badge--lose::before,
+.badge--bust::before      { content: "\2212"; font-weight: var(--weight-bold); } /* minus sign */
+.badge--push::before      { content: "="; }
+.badge--blackjack::before { content: "21"; }
+/* Total chip next to a hand: glass pill, tabular numerals */
+.total {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font: var(--weight-bold) var(--text-xl) / 1 var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: rgb(var(--glass-tint-rgb) / 0.78);       /* no blur; opaque enough on felt */
+  border: 1px solid var(--glass-border);
+}
+.total[data-soft="true"]::after { content: "soft"; margin-left: 6px; font: var(--weight-medium) var(--text-xs) / 1 var(--font-ui); color: var(--text-muted); }
+
+/* ---------- Error / info banner ------------------------------------ */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  color: var(--danger-text);
+  background: var(--danger-surface);
+  border: 1px solid var(--loss);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+.banner__icon {
+  flex: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  display: grid; place-items: center;
+  font: var(--weight-bold) var(--text-sm) / 1 var(--font-ui);
+}
+.banner__icon::before { content: "!"; }
+.banner__action { margin-left: auto; }
+
+/* ---------- Coach mark (first run) -------------------------------------
+   A glass-strong bubble + a ring around the target (outline, no blur). */
+.coach {
+  max-width: 320px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  z-index: var(--z-coach);
+}
+.coach__title { font: var(--weight-semibold) var(--text-md) / var(--leading-tight) var(--font-ui); margin: 0 0 var(--space-1); }
+.coach__body  { font: var(--weight-regular) var(--text-sm) / var(--leading-body) var(--font-ui); color: var(--text-muted); margin: 0 0 var(--space-3); }
+.coach__target-ring {
+  position: absolute;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  animation: coach-pulse 1600ms var(--ease-standard) infinite;   /* opacity only */
+}
+@keyframes coach-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* ---------- Modal sheet (rules / settings) ---------------------------- */
+.sheet {
+  position: fixed;
+  z-index: calc(var(--z-overlay) + 1);
+  inset: auto 0 0 0;                       /* mobile: bottom sheet */
+  max-height: 88dvh;
+  overflow: auto;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  overscroll-behavior: contain;
+  animation: sheet-in var(--dur-slow) var(--ease-out) both;
+}
+@media (min-width: 640px) {
+  .sheet {
+    inset: 50% auto auto 50%;
+    width: min(560px, calc(100vw - 48px));
+    max-height: 80dvh;
+    border-radius: var(--radius-lg);
+    transform: translate(-50%, -50%);
+    animation: sheet-in-center var(--dur-slow) var(--ease-out) both;
+  }
+}
+@keyframes sheet-in { from { transform: translateY(calc(24px * var(--move-distance))); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-in-center {
+  from { transform: translate(-50%, calc(-50% + 16px * var(--move-distance))); opacity: 0; }
+  to   { transform: translate(-50%, -50%); opacity: 1; }
+}
+
+/* ---------- Skeleton / shoe pulse (loading, calm) ---------------------- */
+.pulse { animation: pulse 1800ms var(--ease-standard) infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+/* =====================================================================
+   FALLBACKS
+   ===================================================================== */
+
+/* 1) No backdrop-filter support: solid readable surface */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong,
+  .coach,
+  .sheet {
+    background: var(--surface-solid);
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-2);
+  }
+}
+
+/* 2) OS-level reduced transparency (tokens.css already zeroes the filter
+      and raises alpha; these rules guarantee it even if a class overrides) */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface-solid);
+  }
+}
+
+/* 3) In-app Reduce effects toggle */
+:root[data-reduce-effects="true"] .glass,
+:root[data-reduce-effects="true"] .glass-strong {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--surface-solid);
+}
+:root[data-reduce-effects="true"] .glass-button,
+:root[data-reduce-effects="true"] .chip { transition-property: background-color, opacity; }
+:root[data-reduce-effects="true"] .coach__target-ring,
+:root[data-reduce-effects="true"] .pulse { animation: none; }
+
+/* 4) Reduced motion: state changes are instant or fades */
+@media (prefers-reduced-motion: reduce) {
+  .glass-button,
+  .chip { transition-property: background-color, opacity; }
+  .coach__target-ring,
+  .pulse { animation: none; }
+  .sheet { animation-name: sheet-fade; animation-duration: var(--dur-fade); }
+  .chip[data-anim="land"] { animation-name: fade-in; animation-duration: var(--dur-fade); }
+}
+:root[data-reduce-effects="true"] .sheet { animation-name: sheet-fade; animation-duration: var(--dur-fade); }
+:root[data-reduce-effects="true"] .chip[data-anim="land"] { animation-name: fade-in; animation-duration: var(--dur-fade); }
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-in    { from { opacity: 0; } to { opacity: 1; } }
+/* NOTE: .sheet at >=640px is positioned with transform: translate(-50%,-50%).
+   sheet-fade keeps that transform because it doesn't set one, so centering holds. */
+
+/* Forced colors (Windows high contrast): restore real borders and focus */
+@media (forced-colors: active) {
+  .glass, .glass-strong, .panel, .banner, .coach { border: 1px solid CanvasText; background: Canvas; }
+  .glass-button, .chip, .glass-switch { border: 1px solid ButtonText; }
+  .glass-button:focus-visible, .chip:focus-visible { outline-color: Highlight; }
+}

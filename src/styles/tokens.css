@@ -1,0 +1,299 @@
+/* =====================================================================
+   tokens.css  -  design tokens for the blackjack table (play money only)
+   Owner: Luna Ferreira (UI Designer). Pure CSS, no build step needed.
+   Contrast numbers for every pair: docs/ui/design-tokens.md
+   (reproduce with: python3 -I docs/ui/contrast-check.py).
+
+   Theme switch:  <html data-theme="dark|light">   (dark is the default)
+   Effects switch: <html data-reduce-effects="true"> (in-app toggle)
+   Card palette:   <html data-cards="four-color">   (optional)
+   ===================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Table (background layer) ---------------------------------- */
+  --bg-table-center: #1a7a62; /* lightest point = worst case behind glass */
+  --bg-table-mid:    #0c4237;
+  --bg-table-edge:   #04120f;
+  --bg-table: radial-gradient(
+      120% 90% at 50% 38%,
+      var(--bg-table-center) 0%,
+      var(--bg-table-mid) 55%,
+      var(--bg-table-edge) 100%
+    );
+
+  /* ---- Glass ------------------------------------------------------ */
+  --glass-tint-rgb: 10 24 28;          /* space separated for rgb(... / a) */
+  --glass-alpha: 0.58;                 /* .glass: never over cards */
+  --glass-alpha-strong: 0.8;           /* .glass-strong: safe over white */
+  --glass-blur-sm: 10px;
+  --glass-blur-md: 16px;
+  --glass-blur-lg: 24px;
+  --glass-saturate: 150%;
+  --glass-filter-md: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  --glass-filter-lg: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+  --glass-border: rgb(255 255 255 / 0.22);          /* decorative panels */
+  --glass-border-control: rgb(255 255 255 / 0.56);  /* interactive: >= 3:1 */
+  --glass-highlight: rgb(255 255 255 / 0.28);       /* specular top edge */
+  --glass-sheen: rgb(255 255 255 / 0.06);           /* top gradient, kept faint */
+  --glass-fill-hover: rgb(255 255 255 / 0.16);
+  --glass-fill-rest: rgb(255 255 255 / 0.08);
+  --glass-fill-pressed: rgb(var(--glass-tint-rgb) / 0.35);
+
+  --surface-glass: rgb(var(--glass-tint-rgb) / var(--glass-alpha));
+  --surface-glass-strong: rgb(var(--glass-tint-rgb) / var(--glass-alpha-strong));
+  --surface-solid: rgb(14 30 34 / 0.96);            /* fallback surface */
+  --surface-zone: rgb(var(--glass-tint-rgb) / 0.45); /* .panel, no blur */
+  --surface-zone-border: rgb(255 255 255 / 0.12);
+  --scrim: rgb(2 8 8 / 0.55);
+
+  /* ---- Text ------------------------------------------------------- */
+  --text: #f4f8f6;
+  --text-muted: #b7c6c1;
+  --text-disabled: #93a39e;
+  --text-on-accent: #1a1405;
+  --text-on-badge: #0a181c;
+
+  /* ---- Accent and state colors (never the only signal) ------------ */
+  --accent: #f5c451;                 /* gold; also accent text on glass */
+  --accent-top: #f7cb62;
+  --accent-bottom: #e5aa2c;
+  --accent-hover: #ffd775;
+  --accent-pressed: #d49e23;
+  --win: #6ee7b0;
+  --loss: #ff9b8e;
+  --push: #c9d3ff;
+  --focus-ring: #9ad8ff;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  --danger-surface: rgb(58 17 20 / 0.92);
+  --danger-text: #ffe9e6;
+
+  /* ---- Cards ------------------------------------------------------ */
+  --card-face: #fcfbf7;
+  --card-edge: #f4f4f0;
+  --suit-red: #b3122b;
+  --suit-black: #12161c;
+  --suit-club: var(--suit-black);     /* four-color mode overrides */
+  --suit-diamond: var(--suit-red);
+  --card-back-base: #1e2f66;
+  --card-back-line: #3a56a8;
+  --card-back-accent: #8fa8e8;
+
+  /* Chip bodies; white label on each >= 4.5:1; rim carries the 3:1 edge */
+  --chip-10: #2457c5;
+  --chip-50: #c42b3f;
+  --chip-100: #2a313b;
+  --chip-500: #6a35b0;
+  --chip-rim: rgb(255 255 255 / 0.85);
+
+  /* ---- Radius ----------------------------------------------------- */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* ---- Elevation --------------------------------------------------- */
+  --shadow-1: 0 2px 8px rgb(0 0 0 / 0.25);
+  --shadow-2: 0 8px 32px rgb(0 0 0 / 0.30);
+  --shadow-3: 0 16px 56px rgb(0 0 0 / 0.42);
+  --shadow-card: 0 2px 3px rgb(0 0 0 / 0.30), 0 8px 18px rgb(0 0 0 / 0.28);
+
+  /* ---- Spacing (4 px base) ---------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --tap-min: 48px;                   /* minimum touch target */
+
+  /* ---- Motion ------------------------------------------------------ */
+  --dur-instant: 80ms;
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 380ms;
+  --dur-deal: 340ms;                 /* one card, shoe to seat */
+  --dur-flip: 360ms;
+  --dur-fade: 150ms;                 /* stays > 0 in reduced motion */
+  --deal-stagger: 110ms;             /* delay between dealt cards */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --press-scale: 0.97;
+  --move-distance: 1;                /* multiplier; 0 in reduced motion */
+
+  /* ---- Type -------------------------------------------------------- */
+  /* System fonts only: no webfont download, SF on Apple devices. */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-numeric: var(--font-ui);
+  --text-xs: 0.75rem;   /* 12 */
+  --text-sm: 0.875rem;  /* 14 */
+  --text-md: 1rem;      /* 16 */
+  --text-lg: 1.125rem;  /* 18 */
+  --text-xl: 1.375rem;  /* 22 */
+  --text-2xl: 1.75rem;  /* 28 hand totals */
+  --text-3xl: 2.25rem;  /* 36 bankroll */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-tight: 1.15;
+  --leading-body: 1.45;
+
+  /* ---- Z layers ---------------------------------------------------- */
+  --z-hands: 1;
+  --z-bar: 10;
+  --z-overlay: 50;
+  --z-banner: 60;
+  --z-coach: 70;
+
+  /* ---- Card sizing (mobile first; width drives everything) --------- */
+  --card-w: 56px;
+  --card-ratio: 5 / 7;
+  --card-overlap: -0.56;             /* x card width, applied to 2nd+ card */
+  --shoe-dx: 120px;                  /* deal origin offset (from seat) */
+  --shoe-dy: -180px;
+}
+
+@media (min-width: 640px) {
+  :root { --card-w: 76px; --shoe-dx: 260px; --shoe-dy: -200px; }
+}
+@media (min-width: 1024px) {
+  :root { --card-w: 96px; --shoe-dx: 380px; --shoe-dy: -230px; }
+}
+
+/* ---- shadcn-style aliases (only used if a shadcn component is ever added;
+        value format depends on shadcn version: verify before relying) ----- */
+:root {
+  --background: var(--bg-table-edge);
+  --foreground: var(--text);
+  --card: var(--surface-glass-strong);
+  --card-foreground: var(--text);
+  --popover: var(--surface-glass-strong);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--text-on-accent);
+  --secondary: var(--glass-fill-rest);
+  --secondary-foreground: var(--text);
+  --muted: var(--glass-fill-rest);
+  --muted-foreground: var(--text-muted);
+  --accent-foreground: var(--text-on-accent);
+  --destructive: var(--loss);
+  --border: var(--glass-border);
+  --input: var(--glass-border-control);
+  --ring: var(--focus-ring);
+  --radius: var(--radius-md);
+}
+
+/* =====================================================================
+   LIGHT THEME (cheap variant: same structure, tokens only)
+   Worst-case backdrop behind light glass is BLACK (dark card back/chip),
+   so the light tints are more opaque. Numbers: design-tokens.md.
+   ===================================================================== */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-table-center: #d2ebe1;
+  --bg-table-mid: #a9d3c3;
+  --bg-table-edge: #7fb8a5;
+
+  --glass-tint-rgb: 246 250 248;
+  --glass-alpha: 0.86;
+  --glass-alpha-strong: 0.94;
+  --glass-border: rgb(14 31 27 / 0.22);
+  --glass-border-control: rgb(14 31 27 / 0.62);
+  --glass-highlight: rgb(255 255 255 / 0.9);
+  --glass-sheen: rgb(255 255 255 / 0.25);
+  --glass-fill-hover: rgb(14 31 27 / 0.08);
+  --glass-fill-rest: rgb(14 31 27 / 0.03);
+  --glass-fill-pressed: rgb(14 31 27 / 0.14);
+  --surface-solid: rgb(246 250 248 / 0.98);
+  --surface-zone: rgb(255 255 255 / 0.55);
+  --surface-zone-border: rgb(14 31 27 / 0.14);
+  --scrim: rgb(14 31 27 / 0.35);
+
+  --text: #0e1f1b;
+  --text-muted: #3f524d;
+  --text-disabled: #6a7a75;
+  --accent: #6b4100;                 /* dark amber, text-safe on light glass */
+  --win: #07552f;
+  --loss: #8e1d12;
+  --push: #2b3a86;
+  --focus-ring: #084a8c;
+  --danger-surface: rgb(255 233 230 / 0.96);
+  --danger-text: #5c1008;
+
+  --shadow-1: 0 2px 8px rgb(14 31 27 / 0.12);
+  --shadow-2: 0 8px 28px rgb(14 31 27 / 0.16);
+  --shadow-3: 0 16px 48px rgb(14 31 27 / 0.22);
+  --background: var(--bg-table-center);
+}
+
+/* =====================================================================
+   OPTIONAL four-color deck (extra shape-independent cue; shapes remain)
+   ===================================================================== */
+:root[data-cards="four-color"] {
+  --suit-club: #17673b;
+  --suit-diamond: #1f4fbf;
+}
+
+/* =====================================================================
+   REDUCED TRANSPARENCY / REDUCE EFFECTS  ->  solid readable surfaces
+   (in-app toggle and the OS media query share one block of values)
+   ===================================================================== */
+:root[data-reduce-effects="true"] {
+  --glass-alpha: 0.96;
+  --glass-alpha-strong: 0.98;
+  --glass-filter-md: none;
+  --glass-filter-lg: none;
+  --glass-sheen: transparent;
+  --glass-highlight: rgb(255 255 255 / 0.18);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.30);
+  --shadow-3: 0 6px 18px rgb(0 0 0 / 0.36);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-theme="light"] {
+    --glass-alpha: 0.96;
+    --glass-alpha-strong: 0.98;
+    --glass-filter-md: none;
+    --glass-filter-lg: none;
+    --glass-sheen: transparent;
+  }
+}
+
+/* =====================================================================
+   REDUCED MOTION: moves become fades. Durations for movement go to ~0,
+   --dur-fade stays so crossfades still communicate change.
+   ===================================================================== */
+:root[data-reduce-effects="true"] {
+  --dur-instant: 1ms;
+  --dur-fast: 1ms;
+  --dur-base: 1ms;
+  --dur-slow: 1ms;
+  --dur-deal: 1ms;
+  --dur-flip: 1ms;
+  --deal-stagger: 60ms;              /* keep order readable via fades */
+  --press-scale: 1;
+  --move-distance: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 1ms;
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-deal: 1ms;
+    --dur-flip: 1ms;
+    --deal-stagger: 60ms;
+    --press-scale: 1;
+    --move-distance: 0;
+  }
+}

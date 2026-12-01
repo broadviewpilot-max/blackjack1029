@@ -70,6 +70,26 @@ for n, c in (("gold top", GOLD_A), ("gold bottom", GOLD_B), ("gold hover", GOLD_
 chk("gold button vs panel (UI 3:1)", GOLD_B, panel, 3.0)
 chk("focus ring vs gold button gap/panel", FOCUS, panel, 3.0)
 
+
+print("-- extra: sheen, bare-table text, reduced-transparency solids")
+SHEEN = 0.06
+for label, p_ in (("glass over table-light + sheen", over(WHITE, SHEEN, panel)), ("glass-strong over white + sheen", over(WHITE, SHEEN, panel_str))):
+    chk(f"text-muted on {label}", MUTED, p_, 4.5)
+    chk(f"text on {label}", TEXT, p_, 4.5)
+zone = over(TINT, 0.45, TABLE_LIGHT)   # --surface-zone
+chk("text on .panel zone over table-light", TEXT, zone, 4.5)
+chk("text-muted on .panel zone over table-light", MUTED, zone, 4.5)
+chk("accent gold on .panel zone", GOLD_TXT, zone, 4.5)
+chk("win/loss/push text on .panel zone", WIN, zone, 4.5); chk("loss text on .panel zone", LOSS, zone, 4.5); chk("push text on .panel zone", PUSH, zone, 4.5)
+tot = over(TINT, .78, TABLE_LIGHT)
+chk("hand total text on .total pill over table-light", TEXT, tot, 4.5)
+chk("hand total text on .total pill over white (card behind)", TEXT, over(TINT, .78, WHITE), 4.5)
+solid = over(h('#0E1E22'), .96, WHITE)
+chk("text on --surface-solid over white", TEXT, solid, 4.5)
+chk("text-muted on --surface-solid over white", MUTED, solid, 4.5)
+red_ = over(TINT, .96, WHITE)
+chk("reduce-effects glass (a=.96) muted over white", MUTED, red_, 4.5)
+
 print("-- table / cards / chips")
 CARD_FACE = h('#FCFBF7'); RED = h('#B3122B'); BLACKSUIT = h('#12161C')
 CLUB4 = h('#17673B'); DIAMOND4 = h('#1F4FBF')
@@ -122,5 +142,16 @@ for nm, c in (("win", h('#07552F')), ("loss", h('#8E1D12')), ("push", h('#2B3A86
     chk(f"light {nm} text on panel", c, p, 4.5)
 chk("light focus ring vs table-dark", L_FOCUS, L_TABLE_DARK, 3.0)
 
+
+print("-- extra light: reduced transparency, bare table text")
+chk("light text on reduce-effects glass (a=.96) over black", L_TEXT, over(L_TINT, .96, BLACK), 4.5)
+chk("light text-muted on reduce-effects glass over black", L_MUTED, over(L_TINT, .96, BLACK), 4.5)
+lz = over(WHITE, 0.55, L_TABLE_DARK)   # light --surface-zone over darkest table point
+chk("light text on .panel zone", L_TEXT, lz, 4.5)
+chk("light text-muted on .panel zone", L_MUTED, lz, 4.5)
+chk("light accent on .panel zone", L_ACC, lz, 4.5)
+chk("light win text on .panel zone", h('#07552F'), lz, 4.5)
+chk("light loss text on .panel zone", h('#8E1D12'), lz, 4.5)
+chk("light push text on .panel zone", h('#2B3A86'), lz, 4.5)
 print(f"\n{fails} failing pair(s)")
 sys.exit(1 if fails else 0)
